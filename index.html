@@ -272,7 +272,7 @@
       max-width: 1320px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1.2fr 1fr 1fr 1fr;
       gap: var(--space-8);
     }
     @media(max-width:768px){ .footer-inner { grid-template-columns: 1fr; } }
@@ -344,6 +344,18 @@
         <div class="nav-dropdown-menu">
           <a href="dashboards/market-timings.html"><span class="menu-icon">🕐</span>Market Timings</a>
           <a href="dashboards/trading-costs-dashboard.html"><span class="menu-icon">📊</span>Trading Costs</a>
+          <a href="dashboards/india-commodities-volume.html"><span class="menu-icon">🛢️</span>Commodities Volume</a>
+        </div>
+      </div>
+
+      <div class="nav-dropdown">
+        <button class="nav-link nav-dropdown-btn">
+          Options
+          <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
+        </button>
+        <div class="nav-dropdown-menu">
+          <a href="options/option-greeks-sim.html"><span class="menu-icon">📈</span>Options &amp; Greeks</a>
+          <a href="options/option-move-sim.html"><span class="menu-icon">🎯</span>Option Move %</a>
         </div>
       </div>
 
@@ -406,7 +418,7 @@
       <div class="section-eyebrow">Platform</div>
       <h2 class="section-heading">Financial Tools</h2>
     </div>
-    <span class="badge badge-neutral">9 Tools</span>
+    <span class="badge badge-neutral">12 Tools</span>
   </div>
 
   <!-- Markets & Analysis -->
@@ -436,6 +448,50 @@
           <div class="tool-card-sub">Compare transaction friction, STT, GST, and tax treatment across all Indian asset classes — Stocks, ETFs, F&amp;O, Commodities, Currencies.</div>
         </div>
         <div class="tool-card-arrow">Open Dashboard <span>→</span></div>
+      </a>
+
+      <a href="dashboards/india-commodities-volume.html" class="tool-card" style="--card-accent:#fbbf24;">
+        <div class="tool-card-top">
+          <div class="tool-card-icon">🛢️</div>
+          <span class="tool-card-tag">MCX · NCDEX</span>
+        </div>
+        <div>
+          <div class="tool-card-title">India Commodities Volume</div>
+          <div class="tool-card-sub">MCX &amp; NCDEX contract variants ranked by relative liquidity across Bullion, Energy, Metals, Agri, and Weather derivatives.</div>
+        </div>
+        <div class="tool-card-arrow">Open Dashboard <span>→</span></div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Options & Derivatives -->
+  <div class="tool-category">
+    <div class="tool-category-label">Options &amp; Derivatives</div>
+    <div class="tools-grid">
+
+      <a href="options/option-greeks-sim.html" class="tool-card" style="--card-accent:#22c55e;">
+        <div class="tool-card-top">
+          <div class="tool-card-icon">📈</div>
+          <span class="tool-card-tag">BSM · Greeks</span>
+        </div>
+        <div>
+          <div class="tool-card-title">Options &amp; Greeks Simulator</div>
+          <div class="tool-card-sub">Interactive Black-Scholes-Merton pricing, Delta, Gamma, Theta, Vega, and Rho curves across time decay and spot range for USD, NIFTY &amp; SENSEX.</div>
+        </div>
+        <div class="tool-card-arrow">Open Simulator <span>→</span></div>
+      </a>
+
+      <a href="options/option-move-sim.html" class="tool-card" style="--card-accent:#38bdf8;">
+        <div class="tool-card-top">
+          <div class="tool-card-icon">🎯</div>
+          <span class="tool-card-tag">0.01%–100%</span>
+        </div>
+        <div>
+          <div class="tool-card-title">Option Move % Simulator</div>
+          <div class="tool-card-sub">Measure exact Call &amp; Put price, currency delta, percentage change, and effective leverage across 0.01% to 100% spot moves.</div>
+        </div>
+        <div class="tool-card-arrow">Open Simulator <span>→</span></div>
       </a>
 
     </div>
@@ -552,6 +608,14 @@
       <div class="footer-links">
         <a href="dashboards/market-timings.html">Market Timings (Global + MCX)</a>
         <a href="dashboards/trading-costs-dashboard.html">Trading Costs Dashboard</a>
+        <a href="dashboards/india-commodities-volume.html">India Commodities Volume</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Options &amp; Derivatives</div>
+      <div class="footer-links">
+        <a href="options/option-greeks-sim.html">Options &amp; Greeks Simulator</a>
+        <a href="options/option-move-sim.html">Option Move % Simulator</a>
       </div>
     </div>
     <div>
