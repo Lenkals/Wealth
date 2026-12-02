@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Option Move % Simulator (0.01% to 100% Spot Move)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --fg: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --spot: #38bdf8;
+      --call: #10b981;
+      --put: #ef4444;
+      --strike: #f59e0b;
+    }
+    html.light {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --spot: #0284c7;
+      --call: #059669;
+      --put: #dc2626;
+      --strike: #d97706;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      display: flex; flex-direction: column; gap: 10px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+    .subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn, a.btn {
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      cursor: pointer; text-decoration: none;
+      transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover, a.btn:hover { border-color: var(--primary); }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .controls-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 20px;
+    }
+    .ctrl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ctrl label { font-size: 12px; font-weight: 500; }
+    .num-wrap { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+    .num-input {
+      width: 96px; padding: 3px 8px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums; text-align: right;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    }
+    .num-input:focus { outline: none; border-color: var(--primary); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; margin: 0; }
+
+    .move-banner {
+      display: grid; grid-template-columns: 1fr; gap: 14px;
+    }
+    @media (min-width: 820px) {
+      .move-banner { grid-template-columns: 1.15fr 1fr 1fr; }
+    }
+    .move-box {
+      padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .big-num { font-size: 20px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--call); }
+    .neg { color: var(--put); }
+
+    .chart-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .hover-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 12px; font-variant-numeric: tabular-nums; margin-bottom: 10px;
+    }
+    .hover-items { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    canvas {
+      display: block; width: 100%; height: 330px; cursor: crosshair;
+      border-radius: 8px; border: 1px solid var(--border);
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      color: var(--muted); font-weight: 600; background: var(--bg); position: sticky; top: 0;
+    }
+    tbody tr { cursor: pointer; transition: background-color 0.12s; }
+    tbody tr:hover { background: rgba(59, 130, 246, 0.08); }
+    tbody tr.selected-row { background: rgba(59, 130, 246, 0.15); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <h1>Option Move % Simulator (0.01% to 100% Spot Move)</h1>
+          <p class="subtitle">See exact Call &amp; Put price and percentage changes for a 0.01% to 100% move in Spot</p>
+        </div>
+        <div class="btn-row">
+          <a href="index.html" class="btn">&larr; Main Simulator</a>
+          <button data-scale="std" class="btn scale-btn active">Standard ($)</button>
+          <button data-scale="nifty" class="btn scale-btn">NIFTY (15k–35k)</button>
+          <button data-scale="sensex" class="btn scale-btn">SENSEX (30k–1L)</button>
+          <button id="theme-btn" class="btn">Light / Dark</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 6 Base BSM Inputs -->
+    <section class="card">
+      <div class="controls-grid">
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-spot">Spot Price ($S)</label>
+            <div class="num-wrap"><span class="cur-sym">$</span><input id="num-spot" class="num-input" type="number" step="0.5" min="0.01" value="100" /></div>
+          </div>
+          <input id="rng-spot" type="range" min="10" max="500" step="0.5" value="100" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-strike">Strike Price ($K)</label>
+            <div class="num-wrap"><span class="cur-sym">$</span><input id="num-strike" class="num-input" type="number" step="0.5" min="0.01" value="100" /></div>
+          </div>
+          <input id="rng-strike" type="range" min="10" max="500" step="0.5" value="100" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-vol">Volatility (&sigma;)</label>
+            <div class="num-wrap"><input id="num-vol" class="num-input" type="number" step="0.5" min="0.1" max="500" value="25" /><span>%</span></div>
+          </div>
+          <input id="rng-vol" type="range" min="1" max="150" step="0.5" value="25" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-div">Dividend Rate (q)</label>
+            <div class="num-wrap"><input id="num-div" class="num-input" type="number" step="0.1" min="0" max="50" value="1.5" /><span>%</span></div>
+          </div>
+          <input id="rng-div" type="range" min="0" max="15" step="0.1" value="1.5" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-rate">Interest Rate (r)</label>
+            <div class="num-wrap"><input id="num-rate" class="num-input" type="number" step="0.1" min="-10" max="50" value="4.5" /><span>%</span></div>
+          </div>
+          <input id="rng-rate" type="range" min="0" max="15" step="0.1" value="4.5" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-dte">Days to Expiration (DTE)</label>
+            <div class="num-wrap"><input id="num-dte" class="num-input" type="number" step="1" min="0" max="3650" value="30" /><span>d</span></div>
+          </div>
+          <input id="rng-dte" type="range" min="0" max="365" step="1" value="30" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Spot Move % Explorer + Live Call & Put Impact -->
+    <section class="card">
+      <div class="move-banner">
+        <!-- Spot Move % Control -->
+        <div class="move-box">
+          <div class="ctrl-head">
+            <label for="num-move" style="font-size:12px;font-weight:600;">Spot Move % (0.01% – 100%)</label>
+            <div class="num-wrap">
+              <span id="move-sign-lbl">+</span>
+              <input id="num-move" class="num-input" type="number" step="0.01" min="0.01" max="100" value="5" />
+              <span>%</span>
+            </div>
+          </div>
+          <input id="rng-move" type="range" min="0.01" max="100" step="0.01" value="5" />
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+            <div class="btn-row">
+              <button id="dir-up" class="btn active">Raise (+%)</button>
+              <button id="dir-down" class="btn">Drop (-%)</button>
+            </div>
+            <span>New Spot: <strong id="new-spot-val" class="mono">$105.00</strong></span>
+          </div>
+        </div>
+
+        <!-- Call Impact Card -->
+        <div class="move-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:6px;font-weight:600;"><span class="dot" style="background:var(--call)"></span>Call Option Impact</span>
+            <span id="call-lev" class="muted" style="font-size:12px;">Leverage: 1.0x</span>
+          </div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+            <span id="call-pct-chg" class="big-num pos">+0.00%</span>
+            <span id="call-abs-chg" class="mono" style="font-size:13px;">+$0.00</span>
+          </div>
+          <div class="muted" style="font-size:12px;display:flex;justify-content:space-between;">
+            <span>Base: <strong id="call-base" class="mono" style="color:var(--fg)">$0.00</strong></span>
+            <span>New: <strong id="call-new" class="mono" style="color:var(--fg)">$0.00</strong></span>
+          </div>
+        </div>
+
+        <!-- Put Impact Card -->
+        <div class="move-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:6px;font-weight:600;"><span class="dot" style="background:var(--put)"></span>Put Option Impact</span>
+            <span id="put-lev" class="muted" style="font-size:12px;">Leverage: 1.0x</span>
+          </div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+            <span id="put-pct-chg" class="big-num neg">-0.00%</span>
+            <span id="put-abs-chg" class="mono" style="font-size:13px;">-$0.00</span>
+          </div>
+          <div class="muted" style="font-size:12px;display:flex;justify-content:space-between;">
+            <span>Base: <strong id="put-base" class="mono" style="color:var(--fg)">$0.00</strong></span>
+            <span>New: <strong id="put-new" class="mono" style="color:var(--fg)">$0.00</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart: 0.01% to 100% Spot Move -->
+    <section class="card">
+      <div class="chart-toolbar">
+        <div class="btn-row">
+          <span class="muted" style="font-size:12px;font-weight:600;">Y-AXIS:</span>
+          <button data-ymode="pct" class="btn ymode-btn active">Option % Change</button>
+          <button data-ymode="abs" class="btn ymode-btn">Price Change (<span class="cur-sym">$</span>)</button>
+          <button data-ymode="new" class="btn ymode-btn">New Option Price (<span class="cur-sym">$</span>)</button>
+        </div>
+        <div class="btn-row">
+          <span class="muted" style="font-size:12px;font-weight:600;">X-SCALE:</span>
+          <button id="xscale-log" class="btn active">Log (0.01%–100%)</button>
+          <button id="xscale-lin" class="btn">Linear (0.01%–100%)</button>
+          <button id="toggle-call-line" class="btn"><span class="dot" style="background:var(--call)"></span>Call: <strong id="call-state-lbl">ON</strong></button>
+          <button id="toggle-put-line" class="btn"><span class="dot" style="background:var(--put)"></span>Put: <strong id="put-state-lbl">ON</strong></button>
+        </div>
+      </div>
+
+      <div class="hover-bar">
+        <div class="hover-items">
+          <span>Spot Move: <strong id="hv-move" class="mono">+5.00%</strong> (<strong id="hv-spot" class="mono">$105.00</strong>)</span>
+          <span class="muted">|</span>
+          <span style="display:flex;align-items:center;gap:6px;"><span class="dot" style="background:var(--call)"></span>Call: <strong id="hv-call" class="mono">--</strong></span>
+          <span style="display:flex;align-items:center;gap:6px;"><span class="dot" style="background:var(--put)"></span>Put: <strong id="hv-put" class="mono">--</strong></span>
+        </div>
+        <span class="muted">Hover to inspect &bull; Click graph to select Spot Move %</span>
+      </div>
+
+      <canvas id="move-canvas"></canvas>
+    </section>
+
+    <!-- Milestone Table from 0.01% to 100% -->
+    <section class="card">
+      <div class="header-top" style="margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;font-size:15px;font-weight:650;">Spot Move Breakdown Table (0.01% to 100%)</h2>
+          <p class="subtitle">Click any row to set the Spot Move % slider above</p>
+        </div>
+        <span class="muted" style="font-size:12px;" id="base-summary">Base Spot: $100.00 &bull; Call: $0.00 &bull; Put: $0.00</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Spot Move %</th>
+              <th>New Spot</th>
+              <th>New Call</th>
+              <th>Call &Delta; (<span class="cur-sym">$</span>)</th>
+              <th>Call % Move</th>
+              <th>New Put</th>
+              <th>Put &Delta; (<span class="cur-sym">$</span>)</th>
+              <th>Put % Move</th>
+            </tr>
+          </thead>
+          <tbody id="move-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SQRT_2PI = Math.sqrt(2 * Math.PI);
+    function normPDF(x) { return Math.exp(-0.5 * x * x) / SQRT_2PI; }
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      const ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax);
+      return sign * y;
+    }
+    function normCDF(x) { return 0.5 * (1 + erf(x / Math.SQRT2)); }
+
+    function computeBSM(S, K, sigma, q, r, dte) {
+      const T = Math.max(0, dte) / 365;
+      const callIntrinsic = Math.max(0, S - K);
+      const putIntrinsic = Math.max(0, K - S);
+      if (T <= 1e-8 || sigma <= 1e-8) {
+        const dfR = Math.exp(-r * T), dfQ = Math.exp(-q * T);
+        return {
+          call: T <= 1e-8 ? callIntrinsic : Math.max(0, S * dfQ - K * dfR),
+          put:  T <= 1e-8 ? putIntrinsic  : Math.max(0, K * dfR - S * dfQ)
+        };
+      }
+      const sqrtT = Math.sqrt(T), volSqrtT = sigma * sqrtT;
+      const d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / volSqrtT;
+      const d2 = d1 - volSqrtT;
+      const dfQ = Math.exp(-q * T), dfR = Math.exp(-r * T);
+      return {
+        call: S * dfQ * normCDF(d1) - K * dfR * normCDF(d2),
+        put:  K * dfR * normCDF(-d2) - S * dfQ * normCDF(-d1)
+      };
+    }
+
+    const SCALES = {
+      std:    { currency: '$', locale: 'en-US', min: 10, max: 500, step: 0.5, defaultSpot: 100, defaultStrike: 100, defaultRate: 4.5, defaultDiv: 1.5 },
+      nifty:  { currency: '\u20B9', locale: 'en-IN', min: 15000, max: 35000, step: 50, defaultSpot: 24500, defaultStrike: 24500, defaultRate: 6.5, defaultDiv: 1.2 },
+      sensex: { currency: '\u20B9', locale: 'en-IN', min: 30000, max: 100000, step: 100, defaultSpot: 80000, defaultStrike: 80000, defaultRate: 6.5, defaultDiv: 1.1 }
+    };
+
+    const MILESTONES = [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50, 75, 100];
+
+    const state = {
+      scale: 'std',
+      spot: 100,
+      strike: 100,
+      vol: 25,
+      div: 1.5,
+      rate: 4.5,
+      dte: 30,
+      movePct: 5,
+      dir: 1, // 1 = raise (+), -1 = drop (-)
+      yMode: 'pct', // 'pct' | 'abs' | 'new'
+      logX: true,
+      showCall: true,
+      showPut: true,
+      hoverPct: null
+    };
+
+    function getScaleCfg() { return SCALES[state.scale]; }
+    function roundToStep(val, step) { return Math.round(val / step) * step; }
+
+    function applyMarketScale(newScale) {
+      const prevCfg = getScaleCfg();
+      const ratio = state.strike > 0 ? state.spot / state.strike : 1;
+      state.scale = newScale;
+      const cfg = getScaleCfg();
+      state.strike = cfg.defaultStrike;
+      state.spot = Math.max(cfg.min, roundToStep(cfg.defaultStrike * ratio, cfg.step));
+      if (prevCfg.currency !== cfg.currency) {
+        state.rate = cfg.defaultRate;
+        state.div = cfg.defaultDiv;
+      }
+      for (const el of [document.getElementById('rng-spot'), document.getElementById('rng-strike')]) {
+        el.min = cfg.min; el.max = cfg.max; el.step = cfg.step;
+      }
+      document.getElementById('num-spot').step = cfg.step;
+      document.getElementById('num-strike').step = cfg.step;
+      document.querySelectorAll('.cur-sym').forEach(el => { el.textContent = cfg.currency; });
+      syncControlsToDOM();
+      styleButtons();
+      updateAll();
+    }
+
+    const controlDefs = [
+      { key: 'spot',    num: 'num-spot',   rng: 'rng-spot',   min: 0.01 },
+      { key: 'strike',  num: 'num-strike', rng: 'rng-strike', min: 0.01 },
+      { key: 'vol',     num: 'num-vol',    rng: 'rng-vol',    min: 0.1 },
+      { key: 'div',     num: 'num-div',    rng: 'rng-div',    min: 0 },
+      { key: 'rate',    num: 'num-rate',   rng: 'rng-rate',   min: -10 },
+      { key: 'dte',     num: 'num-dte',    rng: 'rng-dte',    min: 0 },
+      { key: 'movePct', num: 'num-move',   rng: 'rng-move',   min: 0.01, max: 100 }
+    ];
+
+    function syncControlsToDOM() {
+      for (const def of controlDefs) {
+        const numEl = document.getElementById(def.num);
+        const rngEl = document.getElementById(def.rng);
+        const val = state[def.key];
+        numEl.value = val;
+        if (val > Number(rngEl.max)) rngEl.max = Math.ceil(val * 1.3);
+        if (val < Number(rngEl.min)) rngEl.min = Math.max(0, Math.floor(val * 0.7));
+        rngEl.value = val;
+      }
+    }
+
+    for (const def of controlDefs) {
+      const numEl = document.getElementById(def.num);
+      const rngEl = document.getElementById(def.rng);
+      rngEl.addEventListener('input', () => {
+        state[def.key] = parseFloat(rngEl.value);
+        numEl.value = state[def.key];
+        updateAll();
+      });
+      numEl.addEventListener('input', () => {
+        const parsed = parseFloat(numEl.value);
+        if (!Number.isFinite(parsed)) return;
+        let clamped = Math.max(def.min, parsed);
+        if (def.max !== undefined) clamped = Math.min(def.max, clamped);
+        state[def.key] = clamped;
+        if (clamped > Number(rngEl.max)) rngEl.max = Math.ceil(clamped * 1.3);
+        if (clamped < Number(rngEl.min)) rngEl.min = Math.max(0, Math.floor(clamped * 0.7));
+        rngEl.value = clamped;
+        updateAll();
+      });
+      numEl.addEventListener('blur', () => { numEl.value = state[def.key]; });
+    }
+
+    document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => applyMarketScale(b.dataset.scale)));
+    document.querySelectorAll('.ymode-btn').forEach(b => b.addEventListener('click', () => { state.yMode = b.dataset.ymode; styleButtons(); updateAll(); }));
+    document.getElementById('dir-up').addEventListener('click', () => {
+      state.dir = 1;
+      document.getElementById('num-move').max = 100;
+      document.getElementById('rng-move').max = 100;
+      styleButtons(); updateAll();
+    });
+    document.getElementById('dir-down').addEventListener('click', () => {
+      state.dir = -1;
+      if (state.movePct >= 100) state.movePct = 99.9;
+      document.getElementById('num-move').max = 99.99;
+      document.getElementById('rng-move').max = 99.99;
+      syncControlsToDOM();
+      styleButtons(); updateAll();
+    });
+    document.getElementById('xscale-log').addEventListener('click', () => { state.logX = true; styleButtons(); drawChart(); });
+    document.getElementById('xscale-lin').addEventListener('click', () => { state.logX = false; styleButtons(); drawChart(); });
+    document.getElementById('toggle-call-line').addEventListener('click', () => { state.showCall = !state.showCall; styleButtons(); updateAll(); });
+    document.getElementById('toggle-put-line').addEventListener('click', () => { state.showPut = !state.showPut; styleButtons(); updateAll(); });
+    document.getElementById('theme-btn').addEventListener('click', () => { document.documentElement.classList.toggle('light'); styleButtons(); drawChart(); });
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const g = (v) => cs.getPropertyValue(v).trim();
+      return {
+        bg: g('--bg'), card: g('--card'), border: g('--border'), fg: g('--fg'),
+        muted: g('--muted'), primary: g('--primary') || '#3b82f6', spotColor: g('--spot'),
+        callColor: g('--call'), putColor: g('--put'), strikeColor: g('--strike'),
+        isLight: document.documentElement.classList.contains('light')
+      };
+    }
+
+    function styleButtons() {
+      const colors = getThemeColors();
+      document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === state.scale));
+      document.querySelectorAll('.ymode-btn').forEach(b => b.classList.toggle('active', b.dataset.ymode === state.yMode));
+      document.getElementById('dir-up').classList.toggle('active', state.dir === 1);
+      document.getElementById('dir-down').classList.toggle('active', state.dir === -1);
+      document.getElementById('xscale-log').classList.toggle('active', state.logX);
+      document.getElementById('xscale-lin').classList.toggle('active', !state.logX);
+      document.getElementById('move-sign-lbl').textContent = state.dir === 1 ? '+' : '-';
+
+      const callBtn = document.getElementById('toggle-call-line');
+      const putBtn = document.getElementById('toggle-put-line');
+      document.getElementById('call-state-lbl').textContent = state.showCall ? 'ON' : 'OFF';
+      document.getElementById('put-state-lbl').textContent = state.showPut ? 'ON' : 'OFF';
+      callBtn.style.borderColor = state.showCall ? colors.callColor : colors.border;
+      callBtn.style.opacity = state.showCall ? '1' : '0.55';
+      putBtn.style.borderColor = state.showPut ? colors.putColor : colors.border;
+      putBtn.style.opacity = state.showPut ? '1' : '0.55';
+    }
+
+    function fmtMoney(v, dec = 2) {
+      if (!Number.isFinite(v)) return '--';
+      const cfg = getScaleCfg();
+      const sign = v < 0 ? '-' : '';
+      return sign + cfg.currency + Math.abs(v).toLocaleString(cfg.locale, {
+        minimumFractionDigits: dec, maximumFractionDigits: dec
+      });
+    }
+
+    function fmtSignedMoney(v, dec = 2) {
+      const sign = v >= 0 ? '+' : '-';
+      return sign + fmtMoney(Math.abs(v), dec);
+    }
+
+    function fmtPct(v, dec = 2) {
+      if (v === null || !Number.isFinite(v)) return 'N/A';
+      return (v >= 0 ? '+' : '') + v.toFixed(dec) + '%';
+    }
+
+    function fmtAxisPrice(v, stepHint = null) {
+      const cfg = getScaleCfg();
+      const abs = Math.abs(v), sign = v < 0 ? '-' : '';
+      if (cfg.currency === '\u20B9') {
+        if (abs >= 100000) return sign + cfg.currency + (abs / 100000).toFixed(2).replace(/\.00$/, '') + 'L';
+        if (abs >= 1000) return sign + cfg.currency + (abs / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+        if (abs > 0 && abs < 1) return sign + cfg.currency + abs.toFixed(2).replace(/0$/, '');
+        return sign + cfg.currency + (abs < 10 && stepHint && stepHint < 1 ? abs.toFixed(1) : Math.round(abs).toString());
+      }
+      if (abs >= 10000) return sign + cfg.currency + (abs / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+      if (abs >= 100) return sign + cfg.currency + Math.round(abs).toString();
+      if (abs === 0) return cfg.currency + '0';
+      if (abs < 1 || (stepHint !== null && stepHint < 0.1)) return sign + cfg.currency + abs.toFixed(stepHint !== null && stepHint < 0.01 ? 3 : 2);
+      if (abs < 10 || (stepHint !== null && stepHint < 1)) return sign + cfg.currency + abs.toFixed(2).replace(/\.?0+$/, '');
+      return sign + cfg.currency + abs.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function computeMoveImpact(pct) {
+      const S = state.spot, K = state.strike, sigma = state.vol / 100, q = state.div / 100, r = state.rate / 100;
+      const base = computeBSM(S, K, sigma, q, r, state.dte);
+      const signedPct = state.dir * pct;
+      const newS = Math.max(0.0001, S * (1 + signedPct / 100));
+      const moved = computeBSM(newS, K, sigma, q, r, state.dte);
+
+      const callAbs = moved.call - base.call;
+      const putAbs  = moved.put - base.put;
+      const callPct = base.call > 1e-6 ? (callAbs / base.call) * 100 : null;
+      const putPct  = base.put  > 1e-6 ? (putAbs  / base.put)  * 100 : null;
+
+      return { pct, signedPct, newS, base, moved, callAbs, putAbs, callPct, putPct };
+    }
+
+    function getDisplayValue(imp, side) {
+      if (state.yMode === 'pct') return side === 'call' ? imp.callPct : imp.putPct;
+      if (state.yMode === 'abs') return side === 'call' ? imp.callAbs : imp.putAbs;
+      return side === 'call' ? imp.moved.call : imp.moved.put;
+    }
+
+    function formatDisplayValue(val, yMode) {
+      if (val === null || !Number.isFinite(val)) return 'N/A';
+      if (yMode === 'pct') return fmtPct(val, 2);
+      if (yMode === 'abs') return fmtSignedMoney(val, 2);
+      return fmtMoney(val, 2);
+    }
+
+    function updateReadoutsAndTable() {
+      const imp = computeMoveImpact(state.movePct);
+      document.getElementById('new-spot-val').textContent = fmtMoney(imp.newS, 2);
+      document.getElementById('base-summary').textContent =
+        `Base Spot: ${fmtMoney(state.spot, 2)} \u2022 Base Call: ${fmtMoney(imp.base.call, 2)} \u2022 Base Put: ${fmtMoney(imp.base.put, 2)}`;
+
+      // Call Box
+      const callEl = document.getElementById('call-pct-chg');
+      callEl.textContent = fmtPct(imp.callPct, 2);
+      callEl.className = 'big-num ' + ((imp.callAbs >= 0) ? 'pos' : 'neg');
+      document.getElementById('call-abs-chg').textContent = fmtSignedMoney(imp.callAbs, 2);
+      document.getElementById('call-base').textContent = fmtMoney(imp.base.call, 2);
+      document.getElementById('call-new').textContent = fmtMoney(imp.moved.call, 2);
+      document.getElementById('call-lev').textContent = imp.callPct !== null
+        ? `Leverage: ${(Math.abs(imp.callPct) / state.movePct).toFixed(2)}x`
+        : 'Leverage: N/A';
+
+      // Put Box
+      const putEl = document.getElementById('put-pct-chg');
+      putEl.textContent = fmtPct(imp.putPct, 2);
+      putEl.className = 'big-num ' + ((imp.putAbs >= 0) ? 'pos' : 'neg');
+      document.getElementById('put-abs-chg').textContent = fmtSignedMoney(imp.putAbs, 2);
+      document.getElementById('put-base').textContent = fmtMoney(imp.base.put, 2);
+      document.getElementById('put-new').textContent = fmtMoney(imp.moved.put, 2);
+      document.getElementById('put-lev').textContent = imp.putPct !== null
+        ? `Leverage: ${(Math.abs(imp.putPct) / state.movePct).toFixed(2)}x`
+        : 'Leverage: N/A';
+
+      // Hover Bar
+      const activePct = state.hoverPct !== null ? state.hoverPct : state.movePct;
+      const hImp = computeMoveImpact(activePct);
+      document.getElementById('hv-move').textContent = `${state.dir === 1 ? '+' : '-'}${activePct.toFixed(2)}%`;
+      document.getElementById('hv-spot').textContent = fmtMoney(hImp.newS, 2);
+      document.getElementById('hv-call').textContent = state.showCall
+        ? `${fmtMoney(hImp.moved.call, 2)} (${fmtSignedMoney(hImp.callAbs, 2)} / ${fmtPct(hImp.callPct, 2)})`
+        : 'OFF';
+      document.getElementById('hv-put').textContent = state.showPut
+        ? `${fmtMoney(hImp.moved.put, 2)} (${fmtSignedMoney(hImp.putAbs, 2)} / ${fmtPct(hImp.putPct, 2)})`
+        : 'OFF';
+
+      // Breakdown Table
+      const tbody = document.getElementById('move-table-body');
+      tbody.innerHTML = '';
+      for (const mPct of MILESTONES) {
+        if (state.dir === -1 && mPct >= 100) continue;
+        const r = computeMoveImpact(mPct);
+        const tr = document.createElement('tr');
+        if (Math.abs(mPct - state.movePct) < 1e-6) tr.className = 'selected-row';
+        tr.innerHTML = `
+          <td class="mono" style="font-weight:600;">${state.dir === 1 ? '+' : '-'}${mPct < 1 ? mPct.toFixed(2) : mPct}%</td>
+          <td class="mono">${fmtMoney(r.newS, 2)}</td>
+          <td class="mono">${fmtMoney(r.moved.call, 2)}</td>
+          <td class="mono ${r.callAbs >= 0 ? 'pos' : 'neg'}">${fmtSignedMoney(r.callAbs, 2)}</td>
+          <td class="mono ${r.callAbs >= 0 ? 'pos' : 'neg'}" style="font-weight:600;">${fmtPct(r.callPct, 2)}</td>
+          <td class="mono">${fmtMoney(r.moved.put, 2)}</td>
+          <td class="mono ${r.putAbs >= 0 ? 'pos' : 'neg'}">${fmtSignedMoney(r.putAbs, 2)}</td>
+          <td class="mono ${r.putAbs >= 0 ? 'pos' : 'neg'}" style="font-weight:600;">${fmtPct(r.putPct, 2)}</td>
+        `;
+        tr.addEventListener('click', () => {
+          state.movePct = mPct;
+          syncControlsToDOM();
+          updateAll();
+        });
+        tbody.appendChild(tr);
+      }
+    }
+
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, Math.round(rect.width)), h = Math.round(rect.height);
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr; canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function niceTicks(min, max, count) {
+      if (Math.abs(max - min) < 1e-9) return [min];
+      const rawStep = (max - min) / Math.max(1, count - 1);
+      const pow10 = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / pow10;
+      const mult = norm >= 7.5 ? 10 : norm >= 3.5 ? 5 : norm >= 1.5 ? 2 : 1;
+      const step = mult * pow10;
+      const ticks = [];
+      for (let v = Math.ceil(min / step) * step; v <= max + step * 1e-6; v += step) {
+        ticks.push(Number(v.toFixed(8)));
+      }
+      return ticks;
+    }
+
+    function drawXHoverPill(ctx, hx, x0, pw, axisY, text, colors) {
+      ctx.save();
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const w = ctx.measureText(text).width + 12, h = 20;
+      const px = Math.min(x0 + pw - w, Math.max(x0, hx - w / 2)), py = axisY + 2;
+      ctx.fillStyle = colors.primary;
+      ctx.beginPath(); ctx.roundRect(px, py, w, h, 4); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, px + w / 2, py + h / 2);
+      ctx.restore();
+    }
+
+    function drawPointLabel(ctx, hx, hy, x0, pw, y0, ph, text, color, bg) {
+      ctx.save();
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const w = ctx.measureText(text).width + 10, h = 19;
+      const px = hx + 10 + w > x0 + pw ? hx - w - 8 : hx + 8;
+      const py = Math.min(y0 + ph - h - 2, Math.max(y0 + 2, hy - h / 2));
+      ctx.fillStyle = bg; ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.roundRect(px, py, w, h, 4); ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, px + w / 2, py + h / 2);
+      ctx.restore();
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById('move-canvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const colors = getThemeColors();
+      const cfg = getScaleCfg();
+      const pad = { left: 82, right: 24, top: 20, bottom: 44 };
+      const pw = w - pad.left - pad.right, ph = h - pad.top - pad.bottom;
+
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const maxPct = state.dir === 1 ? 100 : 99;
+      const minPct = 0.01;
+      const N = 160;
+      const samples = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N;
+        const pct = state.logX
+          ? minPct * Math.pow(maxPct / minPct, t)
+          : minPct + (maxPct - minPct) * t;
+        samples.push(computeMoveImpact(pct));
+      }
+
+      const xOfPct = (pct) => {
+        const clamped = Math.min(maxPct, Math.max(minPct, pct));
+        const frac = state.logX
+          ? Math.log(clamped / minPct) / Math.log(maxPct / minPct)
+          : (clamped - minPct) / (maxPct - minPct);
+        return pad.left + frac * pw;
+      };
+
+      const modes = [];
+      if (state.showCall) modes.push('call');
+      if (state.showPut) modes.push('put');
+
+      if (modes.length === 0) {
+        ctx.strokeStyle = colors.border; ctx.strokeRect(pad.left, pad.top, pw, ph);
+        ctx.fillStyle = colors.muted; ctx.font = '500 13px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Turn Call or Put ON above to display curves', pad.left + pw / 2, pad.top + ph / 2);
+        return;
+      }
+
+      let yMin = Infinity, yMax = -Infinity;
+      for (const s of samples) {
+        for (const m of modes) {
+          const val = getDisplayValue(s, m);
+          if (val !== null && Number.isFinite(val)) {
+            if (val < yMin) yMin = val;
+            if (val > yMax) yMax = val;
+          }
+        }
+      }
+      if (!Number.isFinite(yMin)) { yMin = -10; yMax = 10; }
+      if (Math.abs(yMax - yMin) < 1e-6) { yMin -= 1; yMax += 1; }
+      else { const margin = (yMax - yMin) * 0.1; yMin -= margin; yMax += margin; }
+
+      const yOf = (v) => pad.top + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+      // Grid & Y Ticks
+      ctx.strokeStyle = colors.border; ctx.lineWidth = 1;
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = colors.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      const yTicks = niceTicks(yMin, yMax, 6);
+      const yStep = yTicks.length >= 2 ? Math.abs(yTicks[1] - yTicks[0]) : Math.abs(yMax - yMin) / 5;
+      for (const yt of yTicks) {
+        const y = yOf(yt);
+        if (y < pad.top - 2 || y > pad.top + ph + 2) continue;
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + pw, y); ctx.stroke();
+        const lbl = state.yMode === 'pct'
+          ? (yt >= 0 && yt > 0 ? '+' : '') + yt.toFixed(Math.abs(yStep) < 1 ? 1 : 0) + '%'
+          : fmtAxisPrice(yt, yStep);
+        ctx.fillText(lbl, pad.left - 8, y);
+      }
+
+      if (yMin < 0 && yMax > 0) {
+        const y0 = yOf(0);
+        ctx.save(); ctx.strokeStyle = colors.muted; ctx.globalAlpha = 0.6;
+        ctx.beginPath(); ctx.moveTo(pad.left, y0); ctx.lineTo(pad.left + pw, y0); ctx.stroke(); ctx.restore();
+      }
+
+      // X Ticks
+      const xTicks = state.logX
+        ? [0.01, 0.05, 0.1, 0.5, 1, 5, 10, 25, 50, maxPct]
+        : [0.01, 10, 20, 30, 40, 50, 60, 70, 80, 90, maxPct];
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (const xt of xTicks) {
+        const x = xOfPct(xt);
+        ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ph); ctx.stroke();
+        const prefix = state.dir === 1 ? '+' : '-';
+        ctx.fillText(prefix + (xt < 1 ? xt.toString() : Math.round(xt)) + '%', x, pad.top + ph + 6);
+      }
+
+      // Axis Titles
+      ctx.save();
+      ctx.fillStyle = colors.muted; ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.translate(6, (h - 16) / 2); ctx.rotate(-Math.PI / 2);
+      const yTitle = state.yMode === 'pct' ? 'Option Price Move (%)' : (state.yMode === 'abs' ? `Option Change (${cfg.currency})` : `New Option Price (${cfg.currency})`);
+      ctx.fillText(yTitle, 0, 0);
+      ctx.restore();
+
+      ctx.fillStyle = colors.muted; ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`Spot ${state.dir === 1 ? 'Raise' : 'Drop'} % (${state.logX ? 'Logarithmic' : 'Linear'} Scale: 0.01% to ${maxPct}%)`, pad.left + pw / 2, h - 2);
+
+      // Clip & Plot
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.left, pad.top, pw, ph); ctx.clip();
+
+      // Current selected Spot Move % line
+      const selX = xOfPct(state.movePct);
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = colors.spotColor; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(selX, pad.top); ctx.lineTo(selX, pad.top + ph); ctx.stroke(); ctx.restore();
+
+      for (const m of modes) {
+        const col = m === 'call' ? colors.callColor : colors.putColor;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let started = false;
+        for (const s of samples) {
+          const val = getDisplayValue(s, m);
+          if (val === null || !Number.isFinite(val)) continue;
+          const x = xOfPct(s.pct), y = yOf(val);
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Selected dot
+        const selImp = computeMoveImpact(state.movePct);
+        const selVal = getDisplayValue(selImp, m);
+        if (selVal !== null && Number.isFinite(selVal)) {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(selX, yOf(selVal), 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = colors.bg; ctx.lineWidth = 1.8; ctx.stroke();
+        }
+      }
+
+      // Hover Crosshair + Floating Labels
+      let hoverInfo = null;
+      if (state.hoverPct !== null) {
+        const hx = xOfPct(state.hoverPct);
+        ctx.strokeStyle = colors.fg; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + ph); ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        const hImp = computeMoveImpact(state.hoverPct);
+        const pts = [];
+        for (const m of modes) {
+          const val = getDisplayValue(hImp, m);
+          if (val === null || !Number.isFinite(val)) continue;
+          const hy = yOf(val);
+          const col = m === 'call' ? colors.callColor : colors.putColor;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = colors.bg; ctx.lineWidth = 1.5; ctx.stroke();
+          pts.push({ hy, val, col });
+        }
+        if (pts.length === 2 && Math.abs(pts[0].hy - pts[1].hy) < 22) {
+          const mid = (pts[0].hy + pts[1].hy) / 2;
+          if (pts[0].hy <= pts[1].hy) { pts[0].hy = mid - 11; pts[1].hy = mid + 11; }
+          else { pts[1].hy = mid - 11; pts[0].hy = mid + 11; }
+        }
+        for (const p of pts) {
+          drawPointLabel(ctx, hx, p.hy, pad.left, pw, pad.top, ph, formatDisplayValue(p.val, state.yMode), p.col, colors.bg);
+        }
+        const pctLbl = `${state.dir === 1 ? '+' : '-'}${state.hoverPct < 1 ? state.hoverPct.toFixed(2) : state.hoverPct.toFixed(1)}%`;
+        hoverInfo = { hx, text: pctLbl };
+      }
+
+      ctx.restore();
+
+      if (hoverInfo) {
+        drawXHoverPill(ctx, hoverInfo.hx, pad.left, pw, pad.top + ph, hoverInfo.text, colors);
+      }
+    }
+
+    function pctFromCanvasX(clientX) {
+      const canvas = document.getElementById('move-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const padLeft = 82, padRight = 24, pw = rect.width - padLeft - padRight;
+      const frac = Math.min(1, Math.max(0, (clientX - rect.left - padLeft) / pw));
+      const minPct = 0.01, maxPct = state.dir === 1 ? 100 : 99;
+      return state.logX
+        ? minPct * Math.pow(maxPct / minPct, frac)
+        : minPct + frac * (maxPct - minPct);
+    }
+
+    const moveCanvasEl = document.getElementById('move-canvas');
+    moveCanvasEl.addEventListener('pointermove', (e) => {
+      state.hoverPct = pctFromCanvasX(e.clientX);
+      updateAll();
+    });
+    moveCanvasEl.addEventListener('pointerleave', () => {
+      state.hoverPct = null;
+      updateAll();
+    });
+    moveCanvasEl.addEventListener('click', (e) => {
+      const p = pctFromCanvasX(e.clientX);
+      state.movePct = Number((p < 1 ? p.toFixed(2) : p.toFixed(1)));
+      syncControlsToDOM();
+      updateAll();
+    });
+
+    function updateAll() {
+      updateReadoutsAndTable();
+      drawChart();
+    }
+
+    window.addEventListener('resize', drawChart);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(drawChart).observe(moveCanvasEl);
+    styleButtons();
+    syncControlsToDOM();
+    updateAll();
+  </script>
+</body>
+</html>
