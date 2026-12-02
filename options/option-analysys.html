@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Options &amp; Greeks Simulator</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --fg: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --spot: #38bdf8;
+      --call: #10b981;
+      --put: #ef4444;
+      --strike: #f59e0b;
+    }
+    html.light {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --spot: #0284c7;
+      --call: #059669;
+      --put: #dc2626;
+      --strike: #d97706;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      display: flex; flex-direction: column; gap: 10px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+    .subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn {
+    .btn, a.btn {
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      cursor: pointer; transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
+      cursor: pointer; text-decoration: none; transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .controls-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 20px;
+    }
+    .ctrl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ctrl label { font-size: 12px; font-weight: 500; }
+    .num-wrap { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+    .num-input {
+      width: 96px; padding: 3px 8px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums; text-align: right;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    }
+    .num-input:focus { outline: none; border-color: var(--primary); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; margin: 0; }
+    .chart-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .metric-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .hover-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 12px; font-variant-numeric: tabular-nums; margin-bottom: 12px;
+    }
+    .hover-items { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 2px 4px; font-size: 12px;
+    }
+    .panel-title { font-weight: 650; letter-spacing: 0.02em; }
+    canvas {
+      display: block; width: 100%; border-radius: 8px; border: 1px solid var(--border);
+    }
+    #spot-canvas { height: 170px; cursor: ns-resize; margin-bottom: 12px; }
+    #option-canvas { height: 300px; cursor: crosshair; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .opt-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .opt-title-row { display: flex; align-items: center; gap: 8px; }
+    .opt-title-row h2 { margin: 0; font-size: 15px; font-weight: 650; }
+    .tag {
+      padding: 1px 7px; border-radius: 5px; font-size: 12px; font-weight: 600;
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .opt-price {
+      font-size: 20px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums; text-align: right;
+    }
+    .greeks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+    .greek-box {
+      padding: 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 12px;
+    }
+    .greek-lbl { color: var(--muted); }
+    .greek-val {
+      margin-top: 3px; font-size: 13px; font-weight: 650;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
+    }
+    .opt-foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      margin-top: 10px; font-size: 12px; color: var(--muted);
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <h1>Options &amp; Greeks Simulator</h1>
+          <p class="subtitle">Black-Scholes-Merton model with continuous dividend yield</p>
+        </div>
+        <div class="btn-row">
+          <span class="muted" style="font-size:12px;">Market Scale:</span>
+          <button data-scale="std" class="btn scale-btn active">Standard ($10–$500)</button>
+          <button data-scale="nifty" class="btn scale-btn">NIFTY (15k–35k)</button>
+          <button data-scale="sensex" class="btn scale-btn">SENSEX (30k–1L)</button>
+          <a href="option-move-percentage.html" class="btn">Move % Page &rarr;</a>
+          <button id="theme-btn" class="btn" title="Toggle Light/Dark Theme">Light / Dark</button>
+        </div>
+      </div>
+
+      <div class="header-top">
+        <div class="btn-row">
+          <span class="muted" style="font-size:12px;">Presets:</span>
+          <button data-preset="atm" class="btn preset-btn">ATM 30D</button>
+          <button data-preset="earnings" class="btn preset-btn">High IV</button>
+          <button data-preset="leaps" class="btn preset-btn">LEAPS 1Y</button>
+          <button data-preset="zero_dte" class="btn preset-btn">0 DTE</button>
+          <button data-preset="div" class="btn preset-btn">High Div</button>
+        </div>
+        <span id="scale-hint" class="muted" style="font-size:12px;">Step: $0.50 &bull; Currency: USD ($)</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="controls-grid">
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-spot">Spot Price ($S)</label>
+            <div class="num-wrap"><span class="cur-sym">$</span><input id="num-spot" class="num-input" type="number" step="0.5" min="0.01" value="100" /></div>
+          </div>
+          <input id="rng-spot" type="range" min="10" max="500" step="0.5" value="100" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-strike">Strike Price ($K)</label>
+            <div class="num-wrap"><span class="cur-sym">$</span><input id="num-strike" class="num-input" type="number" step="0.5" min="0.01" value="100" /></div>
+          </div>
+          <input id="rng-strike" type="range" min="10" max="500" step="0.5" value="100" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-vol">Volatility (&sigma;)</label>
+            <div class="num-wrap"><input id="num-vol" class="num-input" type="number" step="0.5" min="0.1" max="500" value="25" /><span>%</span></div>
+          </div>
+          <input id="rng-vol" type="range" min="1" max="150" step="0.5" value="25" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-div">Dividend Rate (q)</label>
+            <div class="num-wrap"><input id="num-div" class="num-input" type="number" step="0.1" min="0" max="50" value="1.5" /><span>%</span></div>
+          </div>
+          <input id="rng-div" type="range" min="0" max="15" step="0.1" value="1.5" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-rate">Interest Rate (r)</label>
+            <div class="num-wrap"><input id="num-rate" class="num-input" type="number" step="0.1" min="-10" max="50" value="4.5" /><span>%</span></div>
+          </div>
+          <input id="rng-rate" type="range" min="0" max="15" step="0.1" value="4.5" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <label for="num-dte">Days to Expiration (DTE)</label>
+            <div class="num-wrap"><input id="num-dte" class="num-input" type="number" step="1" min="0" max="3650" value="30" /><span>d</span></div>
+          </div>
+          <input id="rng-dte" type="range" min="0" max="365" step="1" value="30" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chart-toolbar">
+        <div class="btn-row">
+          <span class="muted" style="font-size:12px; font-weight:600;">X-AXIS:</span>
+          <button data-xaxis="time" class="btn xaxis-btn active">Time (Today &rarr; Expiry)</button>
+          <button data-xaxis="spot" class="btn xaxis-btn">Spot Price Range</button>
+        </div>
+
+        <div class="btn-row">
+          <span class="muted" style="font-size:12px; font-weight:600;">SHOW LINES:</span>
+          <button id="toggle-call-line" class="btn"><span class="dot" style="background:var(--call)"></span>Call (Green): <strong id="call-state-lbl">ON</strong></button>
+          <button id="toggle-put-line" class="btn"><span class="dot" style="background:var(--put)"></span>Put (Red): <strong id="put-state-lbl">ON</strong></button>
+          <button id="toggle-layout" class="btn">View: <strong id="layout-label">Overlay</strong></button>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <span class="muted" style="font-size:12px; font-weight:600;">Y-AXIS METRIC:</span>
+        <button data-metric="price" class="btn metric-btn active">Option Price</button>
+        <button data-metric="delta" class="btn metric-btn">Delta (&Delta;)</button>
+        <button data-metric="gamma" class="btn metric-btn">Gamma (&Gamma;)</button>
+        <button data-metric="theta" class="btn metric-btn">Theta (&Theta;)</button>
+        <button data-metric="vega" class="btn metric-btn">Vega (&nu;)</button>
+        <button data-metric="rho" class="btn metric-btn">Rho (&rho;)</button>
+      </div>
+
+      <div class="hover-bar">
+        <div class="hover-items">
+          <span><span id="hv-x-label">Time Remaining</span>: <strong id="hv-x-val" class="mono">30d</strong></span>
+          <span class="muted">|</span>
+          <span id="hv-call-wrap" style="display:flex;align-items:center;gap:6px;"><span class="dot" style="background:var(--call)"></span>Call: <strong id="hv-call" class="mono">--</strong></span>
+          <span id="hv-put-wrap" style="display:flex;align-items:center;gap:6px;"><span class="dot" style="background:var(--put)"></span>Put: <strong id="hv-put" class="mono">--</strong></span>
+        </div>
+        <span id="hv-hint" class="muted">Hover for decay at any day &bull; Drag top Spot panel up/down to move Spot</span>
+      </div>
+
+      <div class="panel-head">
+        <span id="top-title" class="panel-title">TOP: SPOT PRICE &amp; &plusmn;1&sigma; EXPECTED CONE OVER TIME</span>
+        <span id="spot-status-badge" class="mono muted">ATM</span>
+      </div>
+      <canvas id="spot-canvas"></canvas>
+
+      <div class="panel-head">
+        <span id="bottom-title" class="panel-title">BOTTOM: CALL &amp; PUT OPTION PRICE OVER TIME</span>
+        <div class="btn-row muted" style="gap:12px;">
+          <span id="lg-call-item" style="display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:14px;height:2px;background:var(--call);"></span>Call</span>
+          <span id="lg-put-item" style="display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:14px;height:2px;background:var(--put);"></span>Put</span>
+          <span id="lg-intrinsic" style="display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:14px;border-top:1px dashed var(--muted);"></span>Intrinsic / Expiry Payoff</span>
+        </div>
+      </div>
+      <canvas id="option-canvas"></canvas>
+    </section>
+
+    <section class="cards-grid">
+      <div class="card">
+        <div class="opt-head">
+          <div>
+            <div class="opt-title-row">
+              <span class="dot" style="background:var(--call)"></span>
+              <h2>Call Option</h2>
+              <span id="call-moneyness" class="tag">ATM</span>
+            </div>
+            <div id="call-sub" class="subtitle">Intrinsic $0.00 &bull; Extrinsic $0.00</div>
+          </div>
+          <div>
+            <div class="muted" style="font-size:12px;text-align:right;">Theoretical Price</div>
+            <div id="call-price" class="opt-price">$0.00</div>
+          </div>
+        </div>
+        <div class="greeks-grid">
+          <div class="greek-box"><div class="greek-lbl">Delta (&Delta;)</div><div id="call-delta" class="greek-val">0.000</div></div>
+          <div class="greek-box"><div class="greek-lbl">Gamma (&Gamma;)</div><div id="call-gamma" class="greek-val">0.000</div></div>
+          <div class="greek-box"><div class="greek-lbl">Theta (&Theta;/d)</div><div id="call-theta" class="greek-val">0.000</div></div>
+          <div class="greek-box"><div class="greek-lbl">Vega (1%)</div><div id="call-vega" class="greek-val">0.000</div></div>
+          <div class="greek-box"><div class="greek-lbl">Rho (1%)</div><div id="call-rho" class="greek-val">0.000</div></div>
+        </div>
+        <div class="opt-foot">
+          <span>Breakeven: <strong id="call-be" class="mono" style="color:var(--fg)">$100.00</strong></span>
+          <span>Prob. ITM N(d2): <strong id="call-prob" class="mono" style="color:var(--fg)">50.0%</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="opt-head">
+          <div>
+            <div class="opt-title-row">
+              <span class="dot" style="background:var(--put)"></span>
+              <h2>Put Option</h2>
+              <span id="put-moneyness" class="tag">ATM</span>
+            </div>
+            <div id="put-sub" class="subtitle">Intrinsic $0.00 &bull; Extrinsic $0.00</div>
+          </div>
+          <div>
+            <div class="muted" style="font-size:12px;text-align:right;">Theoretical Price</div>
+            <div id="put-price" class="opt-price">$0.00</div>
+          </div>
+        </div>
+        <div class="greeks-grid">
+          <div class="greek-box"><div class="greek-lbl">Delta (&Delta;)</div><div id="put-delta" class="greek-val">0.000</div></div>
+          <div class="greek-box"><div class="greek-lbl">Gamma (&Gamma;)</div><div id="put-gamma" class="greek-val">0.000</div></div>
+          <div class="greek-box"><div class="greek-lbl">Theta (&Theta;/d)</div><div id="put-theta" class="greek-val">0.000</div></div>
+          <div class="greek-box"><div class="greek-lbl">Vega (1%)</div><div id="put-vega" class="greek-val">0.000</div></div>
+          <div class="greek-box"><div class="greek-lbl">Rho (1%)</div><div id="put-rho" class="greek-val">0.000</div></div>
+        </div>
+        <div class="opt-foot">
+          <span>Breakeven: <strong id="put-be" class="mono" style="color:var(--fg)">$100.00</strong></span>
+          <span>Prob. ITM N(-d2): <strong id="put-prob" class="mono" style="color:var(--fg)">50.0%</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Put-Call Parity (C &minus; P = S&middot;e<sup>&minus;qT</sup> &minus; K&middot;e<sup>&minus;rT</sup>): <strong id="parity-check" class="mono" style="color:var(--fg)">$0.00 = $0.00</strong></span>
+      <span id="model-d1d2" class="mono">d1 = 0.000 &bull; d2 = 0.000 &bull; T = 0.0822 yr</span>
+    </footer>
+  </div>
+
+  <script>
+    const SQRT_2PI = Math.sqrt(2 * Math.PI);
+    function normPDF(x) { return Math.exp(-0.5 * x * x) / SQRT_2PI; }
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      const ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax);
+      return sign * y;
+    }
+    function normCDF(x) { return 0.5 * (1 + erf(x / Math.SQRT2)); }
+
+    function computeBSM(S, K, sigma, q, r, dte) {
+      const T = Math.max(0, dte) / 365;
+      const callIntrinsic = Math.max(0, S - K);
+      const putIntrinsic = Math.max(0, K - S);
+
+      if (T <= 1e-8 || sigma <= 1e-8) {
+        const dfR = Math.exp(-r * T), dfQ = Math.exp(-q * T);
+        const fwdCall = Math.max(0, S * dfQ - K * dfR);
+        const fwdPut = Math.max(0, K * dfR - S * dfQ);
+        const callDelta = S > K ? dfQ : (Math.abs(S - K) < 1e-9 ? 0.5 * dfQ : 0);
+        const putDelta = S < K ? -dfQ : (Math.abs(S - K) < 1e-9 ? -0.5 * dfQ : 0);
+        const cP = T <= 1e-8 ? callIntrinsic : fwdCall;
+        const pP = T <= 1e-8 ? putIntrinsic : fwdPut;
+        return {
+          T, d1: S >= K ? 10 : -10, d2: S >= K ? 10 : -10,
+          call: { price: cP, intrinsic: callIntrinsic, extrinsic: Math.max(0, cP - callIntrinsic), delta: callDelta, gamma: 0, theta: 0, vega: 0, rho: 0, probITM: S > K ? 1 : (S === K ? 0.5 : 0) },
+          put:  { price: pP, intrinsic: putIntrinsic,  extrinsic: Math.max(0, pP - putIntrinsic),  delta: putDelta,  gamma: 0, theta: 0, vega: 0, rho: 0, probITM: S < K ? 1 : (S === K ? 0.5 : 0) }
+        };
+      }
+
+      const sqrtT = Math.sqrt(T), volSqrtT = sigma * sqrtT;
+      const d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / volSqrtT;
+      const d2 = d1 - volSqrtT;
+      const dfQ = Math.exp(-q * T), dfR = Math.exp(-r * T);
+      const nd1 = normCDF(d1), nd2 = normCDF(d2), nNegD1 = normCDF(-d1), nNegD2 = normCDF(-d2), pdfD1 = normPDF(d1);
+
+      const callPrice = S * dfQ * nd1 - K * dfR * nd2;
+      const putPrice = K * dfR * nNegD2 - S * dfQ * nNegD1;
+      const gamma = (dfQ * pdfD1) / (S * volSqrtT);
+      const term1 = -(S * dfQ * pdfD1 * sigma) / (2 * sqrtT);
+
+      return {
+        T, d1, d2,
+        call: {
+          price: callPrice, intrinsic: callIntrinsic, extrinsic: Math.max(0, callPrice - callIntrinsic),
+          delta: dfQ * nd1, gamma,
+          theta: (term1 - r * K * dfR * nd2 + q * S * dfQ * nd1) / 365,
+          vega: 0.01 * S * dfQ * pdfD1 * sqrtT,
+          rho: 0.01 * K * T * dfR * nd2,
+          probITM: nd2
+        },
+        put: {
+          price: putPrice, intrinsic: putIntrinsic, extrinsic: Math.max(0, putPrice - putIntrinsic),
+          delta: dfQ * (nd1 - 1), gamma,
+          theta: (term1 + r * K * dfR * nNegD2 - q * S * dfQ * nNegD1) / 365,
+          vega: 0.01 * S * dfQ * pdfD1 * sqrtT,
+          rho: -0.01 * K * T * dfR * nNegD2,
+          probITM: nNegD2
+        }
+      };
+    }
+
+    const SCALES = {
+      std: {
+        currency: '$', locale: 'en-US', min: 10, max: 500, step: 0.5,
+        defaultSpot: 100, defaultStrike: 100, defaultRate: 4.5, defaultDiv: 1.5,
+        hint: 'Step: $0.50 \u2022 Currency: USD ($)'
+      },
+      nifty: {
+        currency: '\u20B9', locale: 'en-IN', min: 15000, max: 35000, step: 50,
+        defaultSpot: 24500, defaultStrike: 24500, defaultRate: 6.5, defaultDiv: 1.2,
+        hint: 'Step: \u20B950 \u2022 NIFTY Scale (15k\u201335k)'
+      },
+      sensex: {
+        currency: '\u20B9', locale: 'en-IN', min: 30000, max: 100000, step: 100,
+        defaultSpot: 80000, defaultStrike: 80000, defaultRate: 6.5, defaultDiv: 1.1,
+        hint: 'Step: \u20B9100 \u2022 SENSEX / Extended Scale (30k\u20131,00,000)'
+      }
+    };
+
+    const state = {
+      scale: 'std', spot: 100, strike: 100, vol: 25, div: 1.5, rate: 4.5, dte: 30,
+      xAxis: 'time', metric: 'price', showCall: true, showPut: true,
+      splitView: false, hoverX: null, draggingSpot: false, dragRange: null
+    };
+
+    const presets = {
+      atm:      { moneyness: 1.00, vol: 20, dte: 30 },
+      earnings: { moneyness: 0.97, vol: 65, dte: 7 },
+      leaps:    { moneyness: 0.92, vol: 24, dte: 365 },
+      zero_dte: { moneyness: 1.01, vol: 25, dte: 0 },
+      div:      { moneyness: 1.00, vol: 22, div: 6.0, dte: 90 }
+    };
+
+    function getScaleCfg() { return SCALES[state.scale]; }
+    function roundToStep(val, step) { return Math.round(val / step) * step; }
+
+    function applyMarketScale(newScale) {
+      const prevCfg = getScaleCfg();
+      const ratio = state.strike > 0 ? state.spot / state.strike : 1;
+      state.scale = newScale;
+      const cfg = getScaleCfg();
+      state.strike = cfg.defaultStrike;
+      state.spot = Math.max(cfg.min, roundToStep(cfg.defaultStrike * ratio, cfg.step));
+      if (prevCfg.currency !== cfg.currency) {
+        state.rate = cfg.defaultRate;
+        state.div = cfg.defaultDiv;
+      }
+      for (const el of [document.getElementById('rng-spot'), document.getElementById('rng-strike')]) {
+        el.min = cfg.min; el.max = cfg.max; el.step = cfg.step;
+      }
+      document.getElementById('num-spot').step = cfg.step;
+      document.getElementById('num-strike').step = cfg.step;
+      document.querySelectorAll('.cur-sym').forEach(el => { el.textContent = cfg.currency; });
+      document.getElementById('scale-hint').textContent = cfg.hint;
+      state.hoverX = null;
+      syncControlsToDOM();
+      styleToolbarButtons();
+      updateAll();
+    }
+
+    const controlDefs = [
+      { key: 'spot',   num: 'num-spot',   rng: 'rng-spot',   min: 0.01 },
+      { key: 'strike', num: 'num-strike', rng: 'rng-strike', min: 0.01 },
+      { key: 'vol',    num: 'num-vol',    rng: 'rng-vol',    min: 0.1 },
+      { key: 'div',    num: 'num-div',    rng: 'rng-div',    min: 0 },
+      { key: 'rate',   num: 'num-rate',   rng: 'rng-rate',   min: -10 },
+      { key: 'dte',    num: 'num-dte',    rng: 'rng-dte',    min: 0 }
+    ];
+
+    function syncControlsToDOM() {
+      for (const def of controlDefs) {
+        const numEl = document.getElementById(def.num);
+        const rngEl = document.getElementById(def.rng);
+        const val = state[def.key];
+        numEl.value = val;
+        if (val > Number(rngEl.max)) rngEl.max = Math.ceil(val * 1.3);
+        if (val < Number(rngEl.min)) rngEl.min = Math.max(0, Math.floor(val * 0.7));
+        rngEl.value = val;
+      }
+    }
+
+    for (const def of controlDefs) {
+      const numEl = document.getElementById(def.num);
+      const rngEl = document.getElementById(def.rng);
+      rngEl.addEventListener('input', () => {
+        state[def.key] = parseFloat(rngEl.value);
+        numEl.value = state[def.key];
+        updateAll();
+      });
+      numEl.addEventListener('input', () => {
+        const parsed = parseFloat(numEl.value);
+        if (!Number.isFinite(parsed)) return;
+        const clamped = Math.max(def.min, parsed);
+        state[def.key] = clamped;
+        if (clamped > Number(rngEl.max)) rngEl.max = Math.ceil(clamped * 1.3);
+        if (clamped < Number(rngEl.min)) rngEl.min = Math.max(0, Math.floor(clamped * 0.7));
+        rngEl.value = clamped;
+        updateAll();
+      });
+      numEl.addEventListener('blur', () => { numEl.value = state[def.key]; });
+    }
+
+    document.querySelectorAll('.scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyMarketScale(btn.dataset.scale));
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        if (!p) return;
+        const cfg = getScaleCfg();
+        state.strike = cfg.defaultStrike;
+        state.spot = roundToStep(cfg.defaultStrike * p.moneyness, cfg.step);
+        state.vol = p.vol;
+        state.dte = p.dte;
+        state.div = p.div !== undefined ? p.div : cfg.defaultDiv;
+        state.rate = cfg.defaultRate;
+        state.hoverX = null;
+        syncControlsToDOM();
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll('.xaxis-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.xAxis = btn.dataset.xaxis;
+        state.hoverX = null;
+        styleToolbarButtons();
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll('.metric-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.metric = btn.dataset.metric;
+        styleToolbarButtons();
+        updateAll();
+      });
+    });
+
+    document.getElementById('toggle-call-line').addEventListener('click', () => {
+      state.showCall = !state.showCall;
+      styleToolbarButtons();
+      updateAll();
+    });
+    document.getElementById('toggle-put-line').addEventListener('click', () => {
+      state.showPut = !state.showPut;
+      styleToolbarButtons();
+      updateAll();
+    });
+    document.getElementById('toggle-layout').addEventListener('click', () => {
+      state.splitView = !state.splitView;
+      document.getElementById('layout-label').textContent = state.splitView ? 'Split' : 'Overlay';
+      drawCharts();
+    });
+    document.getElementById('theme-btn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('light');
+      styleToolbarButtons();
+      drawCharts();
+    });
+
+    function styleToolbarButtons() {
+      const colors = getThemeColors();
+      document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === state.scale));
+      document.querySelectorAll('.xaxis-btn').forEach(b => b.classList.toggle('active', b.dataset.xaxis === state.xAxis));
+      document.querySelectorAll('.metric-btn').forEach(b => b.classList.toggle('active', b.dataset.metric === state.metric));
+
+      const callBtn = document.getElementById('toggle-call-line');
+      const putBtn = document.getElementById('toggle-put-line');
+      document.getElementById('call-state-lbl').textContent = state.showCall ? 'ON' : 'OFF';
+      document.getElementById('put-state-lbl').textContent = state.showPut ? 'ON' : 'OFF';
+      callBtn.style.borderColor = state.showCall ? colors.callColor : colors.border;
+      callBtn.style.opacity = state.showCall ? '1' : '0.55';
+      putBtn.style.borderColor = state.showPut ? colors.putColor : colors.border;
+      putBtn.style.opacity = state.showPut ? '1' : '0.55';
+    }
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const g = (v) => cs.getPropertyValue(v).trim();
+      return {
+        bg: g('--bg'), card: g('--card'), border: g('--border'), fg: g('--fg'),
+        muted: g('--muted'), spotColor: g('--spot'), callColor: g('--call'),
+        putColor: g('--put'), strikeColor: g('--strike'),
+        isLight: document.documentElement.classList.contains('light')
+      };
+    }
+
+    function getSpotRange() {
+      if (state.dragRange) return state.dragRange;
+      const center = (state.spot + state.strike) / 2;
+      const minPct = state.scale === 'std' ? 0.40 : 0.16;
+      const spread = Math.max(Math.abs(state.spot - state.strike) * 1.5, center * minPct, state.scale === 'std' ? 15 : 1500);
+      return { minS: Math.max(1, Math.floor(center - spread)), maxS: Math.ceil(center + spread) };
+    }
+
+    function fmtMoney(v, decimals = 2) {
+      if (!Number.isFinite(v)) return '--';
+      const cfg = getScaleCfg();
+      const sign = v < 0 ? '-' : '';
+      return sign + cfg.currency + Math.abs(v).toLocaleString(cfg.locale, {
+        minimumFractionDigits: decimals, maximumFractionDigits: decimals
+      });
+    }
+
+    function fmtAxisPrice(v) {
+      const cfg = getScaleCfg();
+      const abs = Math.abs(v), sign = v < 0 ? '-' : '';
+      if (cfg.currency === '\u20B9') {
+        if (abs >= 100000) return sign + cfg.currency + (abs / 100000).toFixed(2).replace(/\.00$/, '') + 'L';
+        if (abs >= 1000) return sign + cfg.currency + (abs / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+        return sign + cfg.currency + Math.round(abs).toString();
+      }
+      if (abs >= 10000) return sign + cfg.currency + (abs / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+      if (abs >= 100) return sign + cfg.currency + Math.round(abs).toString();
+      return sign + cfg.currency + abs.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function fmtGreek(v, kind) {
+      if (!Number.isFinite(v)) return '--';
+      const abs = Math.abs(v);
+      let dec = 3;
+      if (kind === 'gamma') dec = abs > 0 && abs < 0.001 ? 6 : (abs < 0.05 ? 5 : 4);
+      else if (abs >= 10) dec = 2;
+      return v.toFixed(dec).replace(/^-0\.0+$/, (0).toFixed(dec));
+    }
+
+    function getMetricValue(res, side, metric) { return res[side][metric]; }
+    function formatMetricValue(val, metric) { return metric === 'price' ? fmtMoney(val, 2) : fmtGreek(val, metric); }
+
+    function updateReadouts() {
+      const S = state.spot, K = state.strike, sigma = state.vol / 100, q = state.div / 100, r = state.rate / 100;
+      const res = computeBSM(S, K, sigma, q, r, state.dte);
+
+      const pctDiff = ((S - K) / K) * 100;
+      let callTag = 'ATM', putTag = 'ATM';
+      if (pctDiff > 0.5) { callTag = 'ITM'; putTag = 'OTM'; }
+      else if (pctDiff < -0.5) { callTag = 'OTM'; putTag = 'ITM'; }
+      document.getElementById('call-moneyness').textContent = callTag;
+      document.getElementById('put-moneyness').textContent = putTag;
+      document.getElementById('spot-status-badge').textContent =
+        `Spot ${fmtMoney(S, 0)} vs Strike ${fmtMoney(K, 0)} (${pctDiff >= 0 ? '+' : ''}${pctDiff.toFixed(1)}%)`;
+
+      document.getElementById('call-price').textContent = fmtMoney(res.call.price);
+      document.getElementById('call-sub').textContent = `Intrinsic ${fmtMoney(res.call.intrinsic)} \u2022 Extrinsic ${fmtMoney(res.call.extrinsic)}`;
+      document.getElementById('call-delta').textContent = fmtGreek(res.call.delta, 'delta');
+      document.getElementById('call-gamma').textContent = fmtGreek(res.call.gamma, 'gamma');
+      document.getElementById('call-theta').textContent = fmtGreek(res.call.theta, 'theta');
+      document.getElementById('call-vega').textContent  = fmtGreek(res.call.vega, 'vega');
+      document.getElementById('call-rho').textContent   = fmtGreek(res.call.rho, 'rho');
+      document.getElementById('call-be').textContent    = fmtMoney(K + res.call.price);
+      document.getElementById('call-prob').textContent  = (res.call.probITM * 100).toFixed(1) + '%';
+
+      document.getElementById('put-price').textContent = fmtMoney(res.put.price);
+      document.getElementById('put-sub').textContent = `Intrinsic ${fmtMoney(res.put.intrinsic)} \u2022 Extrinsic ${fmtMoney(res.put.extrinsic)}`;
+      document.getElementById('put-delta').textContent = fmtGreek(res.put.delta, 'delta');
+      document.getElementById('put-gamma').textContent = fmtGreek(res.put.gamma, 'gamma');
+      document.getElementById('put-theta').textContent = fmtGreek(res.put.theta, 'theta');
+      document.getElementById('put-vega').textContent  = fmtGreek(res.put.vega, 'vega');
+      document.getElementById('put-rho').textContent   = fmtGreek(res.put.rho, 'rho');
+      document.getElementById('put-be').textContent    = fmtMoney(Math.max(0, K - res.put.price));
+      document.getElementById('put-prob').textContent  = (res.put.probITM * 100).toFixed(1) + '%';
+
+      const lhs = res.call.price - res.put.price;
+      const rhs = S * Math.exp(-q * res.T) - K * Math.exp(-r * res.T);
+      document.getElementById('parity-check').textContent = `${fmtMoney(lhs)} = ${fmtMoney(rhs)}`;
+      document.getElementById('model-d1d2').textContent = `d1 = ${res.d1.toFixed(3)} \u2022 d2 = ${res.d2.toFixed(3)} \u2022 T = ${res.T.toFixed(4)} yr`;
+
+      let hRes = res;
+      if (state.xAxis === 'time') {
+        const dLeft = state.hoverX !== null ? state.hoverX : state.dte;
+        document.getElementById('hv-x-label').textContent = 'Time Remaining';
+        document.getElementById('hv-x-val').textContent = `${dLeft.toFixed(1)}d left (${Math.max(0, state.dte - dLeft).toFixed(1)}d elapsed)`;
+        hRes = computeBSM(S, K, sigma, q, r, dLeft);
+        document.getElementById('top-title').textContent = 'TOP: SPOT PRICE & \u00B11\u03C3 EXPECTED CONE OVER TIME';
+        document.getElementById('hv-hint').textContent = 'Hover for decay at any day \u2022 Drag top Spot panel up/down to move Spot';
+        document.getElementById('spot-canvas').style.cursor = 'ns-resize';
+      } else {
+        const inspectS = state.hoverX !== null ? state.hoverX : S;
+        document.getElementById('hv-x-label').textContent = 'Spot Price';
+        document.getElementById('hv-x-val').textContent = fmtMoney(inspectS, 2);
+        hRes = computeBSM(inspectS, K, sigma, q, r, state.dte);
+        document.getElementById('top-title').textContent = 'TOP: SPOT PRICE & 1\u03C3 PROBABILITY DISTRIBUTION AT EXPIRY';
+        document.getElementById('hv-hint').textContent = 'Hover to inspect \u2022 Drag top Spot panel left/right to move Spot';
+        document.getElementById('spot-canvas').style.cursor = 'ew-resize';
+      }
+
+      document.getElementById('hv-call-wrap').style.opacity = state.showCall ? '1' : '0.4';
+      document.getElementById('hv-put-wrap').style.opacity = state.showPut ? '1' : '0.4';
+      document.getElementById('hv-call').textContent = state.showCall ? formatMetricValue(getMetricValue(hRes, 'call', state.metric), state.metric) : 'OFF';
+      document.getElementById('hv-put').textContent  = state.showPut  ? formatMetricValue(getMetricValue(hRes, 'put', state.metric), state.metric)  : 'OFF';
+
+      const metricNames = {
+        price: 'OPTION PRICE & INTRINSIC',
+        delta: 'DELTA (\u0394)',
+        gamma: 'GAMMA (\u0393)',
+        theta: 'DAILY THETA (\u0398)',
+        vega:  'VEGA (\u03bd / 1% IV)',
+        rho:   'RHO (\u03c1 / 1% r)'
+      };
+      const axisSuffix = state.xAxis === 'time' ? 'OVER TIME (TODAY \u2192 EXPIRY)' : 'ACROSS SPOT PRICE';
+      document.getElementById('bottom-title').textContent = `BOTTOM: CALL & PUT ${metricNames[state.metric]} ${axisSuffix}`;
+
+      document.getElementById('lg-call-item').style.opacity = state.showCall ? '1' : '0.35';
+      document.getElementById('lg-put-item').style.opacity = state.showPut ? '1' : '0.35';
+      document.getElementById('lg-intrinsic').style.display = state.metric === 'price' ? 'flex' : 'none';
+    }
+
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, Math.round(rect.width)), h = Math.round(rect.height);
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr; canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function niceTicks(min, max, count) {
+      if (Math.abs(max - min) < 1e-9) return [min];
+      const rawStep = (max - min) / Math.max(1, count - 1);
+      const pow10 = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / pow10;
+      const mult = norm >= 7.5 ? 10 : norm >= 3.5 ? 5 : norm >= 1.5 ? 2 : 1;
+      const step = mult * pow10;
+      const ticks = [];
+      for (let v = Math.ceil(min / step) * step; v <= max + step * 1e-6; v += step) {
+        ticks.push(Number(v.toFixed(8)));
+      }
+      return ticks;
+    }
+
+    function drawYAxisTitle(ctx, text, h, colors) {
+      ctx.save();
+      ctx.fillStyle = colors.muted;
+      ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.translate(6, h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+
+    function drawCharts() {
+      const colors = getThemeColors();
+      const cfg = getScaleCfg();
+      const sigma = state.vol / 100, q = state.div / 100, r = state.rate / 100, K = state.strike, S = state.spot;
+      const pad = { left: 82, right: 24, top: 18, bottom: 42 };
+
+      const spotCanvas = document.getElementById('spot-canvas');
+      const { ctx: sCtx, w: sW, h: sH } = setupCanvas(spotCanvas);
+      const sPlotW = sW - pad.left - pad.right, sPlotH = sH - pad.top - pad.bottom;
+
+      const optCanvas = document.getElementById('option-canvas');
+      const { ctx: oCtx, w: oW, h: oH } = setupCanvas(optCanvas);
+
+      sCtx.fillStyle = colors.bg; sCtx.fillRect(0, 0, sW, sH);
+      oCtx.fillStyle = colors.bg; oCtx.fillRect(0, 0, oW, oH);
+
+      if (state.xAxis === 'time') {
+        drawTimeMode({ sCtx, sW, sH, sPlotW, sPlotH, oCtx, oW, oH, pad, colors, cfg, S, K, sigma, q, r });
+      } else {
+        drawSpotMode({ sCtx, sW, sH, sPlotW, sPlotH, oCtx, oW, oH, pad, colors, cfg, S, K, sigma, q, r });
+      }
+    }
+
+    function drawTimeMode(env) {
+      const { sCtx, sH, sPlotW, sPlotH, oCtx, oW, oH, pad, colors, cfg, S, K, sigma, q, r } = env;
+      const N = 120;
+      const samples = [];
+      for (let i = 0; i <= N; i++) {
+        const frac = i / N;
+        const dLeft = state.dte * (1 - frac);
+        const tElapsedYr = (state.dte - dLeft) / 365;
+        const stdMove = S * sigma * Math.sqrt(Math.max(0, tElapsedYr));
+        samples.push({ frac, dLeft, upper: S + stdMove, lower: Math.max(0, S - stdMove), res: computeBSM(S, K, sigma, q, r, dLeft) });
+      }
+
+      const endStd = S * sigma * Math.sqrt(Math.max(0.01, state.dte) / 365);
+      let yMinS = Math.min(S - endStd, K, S * 0.96);
+      let yMaxS = Math.max(S + endStd, K, S * 1.04);
+      const yPadS = Math.max((yMaxS - yMinS) * 0.14, S * 0.02);
+      yMinS = Math.max(0, yMinS - yPadS);
+      yMaxS = yMaxS + yPadS;
+
+      const xOfFrac = (f) => pad.left + f * sPlotW;
+      const yOfSpot = (v) => pad.top + sPlotH - ((v - yMinS) / (yMaxS - yMinS)) * sPlotH;
+
+      sCtx.strokeStyle = colors.border; sCtx.lineWidth = 1;
+      sCtx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      sCtx.fillStyle = colors.muted;
+      sCtx.textAlign = 'right'; sCtx.textBaseline = 'middle';
+      for (const yt of niceTicks(yMinS, yMaxS, 4)) {
+        const y = yOfSpot(yt);
+        sCtx.beginPath(); sCtx.moveTo(pad.left, y); sCtx.lineTo(pad.left + sPlotW, y); sCtx.stroke();
+        sCtx.fillText(fmtAxisPrice(yt), pad.left - 8, y);
+      }
+
+      sCtx.textAlign = 'center'; sCtx.textBaseline = 'top';
+      if (state.dte === 0) {
+        sCtx.fillText('0 DTE (Expiry)', xOfFrac(0.5), pad.top + sPlotH + 6);
+      } else {
+        for (const dElapsed of niceTicks(0, state.dte, Math.max(4, Math.floor(sPlotW / 110)))) {
+          const x = xOfFrac(dElapsed / state.dte);
+          sCtx.beginPath(); sCtx.moveTo(x, pad.top); sCtx.lineTo(x, pad.top + sPlotH); sCtx.stroke();
+          sCtx.fillText(`${Math.round(state.dte - dElapsed)}d`, x, pad.top + sPlotH + 6);
+        }
+      }
+
+      drawYAxisTitle(sCtx, `Price (${cfg.currency})`, sH - 16, colors);
+      sCtx.fillStyle = colors.muted; sCtx.font = '600 12px sans-serif';
+      sCtx.textAlign = 'center'; sCtx.textBaseline = 'bottom';
+      sCtx.fillText('Days Remaining (Today \u2192 Expiry 0d)', pad.left + sPlotW / 2, sH - 2);
+
+      sCtx.save();
+      sCtx.beginPath(); sCtx.rect(pad.left, pad.top, sPlotW, sPlotH); sCtx.clip();
+
+      sCtx.fillStyle = colors.isLight ? 'rgba(59,130,246,0.14)' : 'rgba(56,189,248,0.15)';
+      sCtx.beginPath();
+      samples.forEach((pt, idx) => { const x = xOfFrac(pt.frac), y = yOfSpot(pt.upper); if (idx === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y); });
+      for (let i = samples.length - 1; i >= 0; i--) sCtx.lineTo(xOfFrac(samples[i].frac), yOfSpot(samples[i].lower));
+      sCtx.closePath(); sCtx.fill();
+
+      sCtx.save(); sCtx.setLineDash([4, 4]); sCtx.strokeStyle = colors.spotColor; sCtx.globalAlpha = 0.6; sCtx.lineWidth = 1.2;
+      for (const key of ['upper', 'lower']) {
+        sCtx.beginPath();
+        samples.forEach((pt, idx) => { const x = xOfFrac(pt.frac), y = yOfSpot(pt[key]); if (idx === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y); });
+        sCtx.stroke();
+      }
+      sCtx.restore();
+
+      const yK = yOfSpot(K);
+      sCtx.save(); sCtx.setLineDash([6, 4]); sCtx.strokeStyle = colors.strikeColor; sCtx.lineWidth = 1.8;
+      sCtx.beginPath(); sCtx.moveTo(pad.left, yK); sCtx.lineTo(pad.left + sPlotW, yK); sCtx.stroke(); sCtx.restore();
+      sCtx.fillStyle = colors.strikeColor; sCtx.font = '600 12px sans-serif';
+      sCtx.textAlign = 'right'; sCtx.textBaseline = yK > pad.top + 20 ? 'bottom' : 'top';
+      sCtx.fillText(`Strike ${fmtMoney(K, 0)}`, pad.left + sPlotW - 8, yK + (yK > pad.top + 20 ? -4 : 4));
+
+      const yS = yOfSpot(S);
+      sCtx.strokeStyle = colors.spotColor; sCtx.lineWidth = 2.5;
+      sCtx.beginPath(); sCtx.moveTo(pad.left, yS); sCtx.lineTo(pad.left + sPlotW, yS); sCtx.stroke();
+
+      const spotLbl = `Spot ${fmtMoney(S, 0)}`;
+      sCtx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const lblW = sCtx.measureText(spotLbl).width + 12;
+      const lblY = yS > pad.top + 28 ? yS - 24 : yS + 6;
+      sCtx.fillStyle = colors.spotColor;
+      sCtx.beginPath(); sCtx.roundRect(pad.left + 8, lblY, lblW, 20, 5); sCtx.fill();
+      sCtx.fillStyle = '#ffffff'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
+      sCtx.fillText(spotLbl, pad.left + 8 + lblW / 2, lblY + 10);
+
+      if (state.hoverX !== null && state.dte > 0) {
+        const hx = xOfFrac(1 - Math.min(1, Math.max(0, state.hoverX / state.dte)));
+        sCtx.strokeStyle = colors.fg; sCtx.globalAlpha = 0.45; sCtx.lineWidth = 1;
+        sCtx.beginPath(); sCtx.moveTo(hx, pad.top); sCtx.lineTo(hx, pad.top + sPlotH); sCtx.stroke();
+        sCtx.globalAlpha = 1;
+      }
+      sCtx.restore();
+
+      const modes = [];
+      if (state.showCall) modes.push('call');
+      if (state.showPut) modes.push('put');
+
+      if (!state.splitView) {
+        drawBottomTimePanel(oCtx, { x0: pad.left, y0: pad.top, pw: oW - pad.left - pad.right, ph: oH - pad.top - pad.bottom, oH, samples, modes, colors, cfg });
+      } else {
+        const gap = 74, singleW = Math.max(110, (oW - pad.left - pad.right - gap) / 2), ph = oH - pad.top - pad.bottom;
+        drawBottomTimePanel(oCtx, { x0: pad.left, y0: pad.top, pw: singleW, ph, oH, samples, modes: state.showCall ? ['call'] : [], title: 'CALL', colors, cfg });
+        drawBottomTimePanel(oCtx, { x0: pad.left + singleW + gap, y0: pad.top, pw: singleW, ph, oH, samples, modes: state.showPut ? ['put'] : [], title: 'PUT', colors, cfg, skipLeftTitle: true });
+      }
+    }
+
+    function drawBottomTimePanel(ctx, env) {
+      const { x0, y0, pw, ph, oH, samples, modes, title, colors, cfg, skipLeftTitle } = env;
+      const metric = state.metric;
+
+      if (modes.length === 0) {
+        ctx.strokeStyle = colors.border; ctx.strokeRect(x0, y0, pw, ph);
+        ctx.fillStyle = colors.muted; ctx.font = '500 13px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(title ? `${title} line hidden (toggled OFF)` : 'Turn Call or Put ON above to plot curves', x0 + pw / 2, y0 + ph / 2);
+        return;
+      }
+
+      let yMin = Infinity, yMax = -Infinity;
+      for (const pt of samples) {
+        for (const m of modes) {
+          const v = getMetricValue(pt.res, m, metric);
+          if (v < yMin) yMin = v; if (v > yMax) yMax = v;
+          if (metric === 'price') {
+            const intr = pt.res[m].intrinsic;
+            if (intr < yMin) yMin = intr; if (intr > yMax) yMax = intr;
+          }
+        }
+      }
+      if (Math.abs(yMax - yMin) < 1e-6) { yMin -= 0.5; yMax += 0.5; }
+      else { const margin = (yMax - yMin) * 0.12; yMin -= margin; yMax += margin; }
+      if (metric === 'price' && yMin < 0 && yMin > -1) yMin = 0;
+
+      const xOf = (f) => x0 + f * pw;
+      const yOf = (v) => y0 + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = colors.border; ctx.lineWidth = 1;
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = colors.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (const yt of niceTicks(yMin, yMax, 5)) {
+        const y = yOf(yt);
+        if (y < y0 - 2 || y > y0 + ph + 2) continue;
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + pw, y); ctx.stroke();
+        ctx.fillText(metric === 'price' ? fmtAxisPrice(yt) : fmtGreek(yt, metric), x0 - 8, y);
+      }
+
+      if (yMin < 0 && yMax > 0) {
+        const yZero = yOf(0);
+        ctx.save(); ctx.strokeStyle = colors.muted; ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.moveTo(x0, yZero); ctx.lineTo(x0 + pw, yZero); ctx.stroke(); ctx.restore();
+      }
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      if (state.dte === 0) {
+        ctx.fillText('0d', xOf(0.5), y0 + ph + 6);
+      } else {
+        for (const dEl of niceTicks(0, state.dte, Math.max(3, Math.floor(pw / 110)))) {
+          const x = xOf(dEl / state.dte);
+          ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+          ctx.fillText(`${Math.round(state.dte - dEl)}d`, x, y0 + ph + 6);
+        }
+      }
+
+      const yTitles = {
+        price: `Option Price (${cfg.currency})`, delta: 'Delta (\u0394)', gamma: 'Gamma (\u0393)',
+        theta: `Theta / day (${cfg.currency})`, vega: `Vega / 1% IV (${cfg.currency})`, rho: `Rho / 1% r (${cfg.currency})`
+      };
+      if (!skipLeftTitle) drawYAxisTitle(ctx, yTitles[metric], oH - 16, colors);
+
+      ctx.fillStyle = colors.muted; ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(state.dte === 0 ? 'At Expiration (Increase DTE > 0 to see decay)' : 'Days Remaining (Today \u2192 Expiry 0d)', x0 + pw / 2, oH - 2);
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x0, y0, pw, ph); ctx.clip();
+
+      if (metric === 'price') {
+        for (const m of modes) {
+          ctx.save(); ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = m === 'call' ? colors.callColor : colors.putColor;
+          ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+          const yIntr = yOf(samples[0].res[m].intrinsic);
+          ctx.beginPath(); ctx.moveTo(x0, yIntr); ctx.lineTo(x0 + pw, yIntr); ctx.stroke(); ctx.restore();
+        }
+      }
+
+      for (const m of modes) {
+        const col = m === 'call' ? colors.callColor : colors.putColor;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        samples.forEach((pt, idx) => { const x = xOf(pt.frac), y = yOf(getMetricValue(pt.res, m, metric)); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+
+        const todayY = yOf(getMetricValue(samples[0].res, m, metric));
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xOf(0), todayY, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = colors.bg; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+
+      if (state.hoverX !== null && state.dte > 0) {
+        const hx = xOf(1 - Math.min(1, Math.max(0, state.hoverX / state.dte)));
+        ctx.strokeStyle = colors.fg; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, y0); ctx.lineTo(hx, y0 + ph); ctx.stroke();
+        ctx.globalAlpha = 1;
+        const hRes = computeBSM(state.spot, state.strike, state.vol / 100, state.div / 100, state.rate / 100, state.hoverX);
+        for (const m of modes) {
+          const hy = yOf(getMetricValue(hRes, m, metric));
+          ctx.fillStyle = m === 'call' ? colors.callColor : colors.putColor;
+          ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (title) {
+        ctx.font = '700 12px sans-serif';
+        ctx.fillStyle = title === 'CALL' ? colors.callColor : colors.putColor;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText(title, x0 + 8, y0 + 6);
+      }
+      ctx.restore();
+    }
+
+    function drawSpotMode(env) {
+      const { sCtx, sH, sPlotW, sPlotH, oCtx, oW, oH, pad, colors, cfg, S, K, sigma, q, r } = env;
+      const { minS, maxS } = getSpotRange();
+      const samples = [];
+      for (let i = 0; i <= 140; i++) {
+        const sVal = minS + (maxS - minS) * (i / 140);
+        samples.push({ s: sVal, res: computeBSM(sVal, K, sigma, q, r, state.dte) });
+      }
+
+      const T = Math.max(1 / 365, state.dte / 365);
+      const sdLog = Math.max(0.015, sigma * Math.sqrt(T));
+      const muLog = Math.log(S) + (r - q - 0.5 * sigma * sigma) * T;
+      const pdfPoints = samples.map(pt => ({ s: pt.s, density: Math.exp(-0.5 * Math.pow((Math.log(pt.s) - muLog) / sdLog, 2)) }));
+
+      const xOfS = (val) => pad.left + ((val - minS) / (maxS - minS)) * sPlotW;
+      const yOfD = (d) => pad.top + sPlotH - d * (sPlotH * 0.85);
+
+      sCtx.strokeStyle = colors.border; sCtx.lineWidth = 1;
+      sCtx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      sCtx.fillStyle = colors.muted; sCtx.textAlign = 'right'; sCtx.textBaseline = 'middle';
+      for (const [d, lbl] of [[0, '0%'], [0.5, '50%'], [1.0, 'Peak']]) {
+        const y = yOfD(d);
+        sCtx.beginPath(); sCtx.moveTo(pad.left, y); sCtx.lineTo(pad.left + sPlotW, y); sCtx.stroke();
+        sCtx.fillText(lbl, pad.left - 8, y);
+      }
+
+      sCtx.textAlign = 'center'; sCtx.textBaseline = 'top';
+      for (const xt of niceTicks(minS, maxS, Math.max(4, Math.floor(sPlotW / 100)))) {
+        const x = xOfS(xt);
+        sCtx.beginPath(); sCtx.moveTo(x, pad.top); sCtx.lineTo(x, pad.top + sPlotH); sCtx.stroke();
+        sCtx.fillText(fmtAxisPrice(xt), x, pad.top + sPlotH + 6);
+      }
+
+      drawYAxisTitle(sCtx, 'Rel. Prob.', sH - 16, colors);
+      sCtx.fillStyle = colors.muted; sCtx.font = '600 12px sans-serif';
+      sCtx.textAlign = 'center'; sCtx.textBaseline = 'bottom';
+      sCtx.fillText(`Underlying Spot Price (${cfg.currency})`, pad.left + sPlotW / 2, sH - 2);
+
+      sCtx.save();
+      sCtx.beginPath(); sCtx.rect(pad.left, pad.top, sPlotW, sPlotH); sCtx.clip();
+
+      sCtx.fillStyle = colors.isLight ? 'rgba(59,130,246,0.16)' : 'rgba(56,189,248,0.18)';
+      sCtx.beginPath();
+      sCtx.moveTo(xOfS(pdfPoints[0].s), yOfD(0));
+      pdfPoints.forEach(p => sCtx.lineTo(xOfS(p.s), yOfD(p.density)));
+      sCtx.lineTo(xOfS(pdfPoints[pdfPoints.length - 1].s), yOfD(0));
+      sCtx.closePath(); sCtx.fill();
+
+      sCtx.strokeStyle = colors.spotColor; sCtx.lineWidth = 2.4;
+      sCtx.beginPath();
+      pdfPoints.forEach((p, idx) => { const x = xOfS(p.s), y = yOfD(p.density); if (idx === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y); });
+      sCtx.stroke();
+
+      if (K >= minS && K <= maxS) {
+        const xK = xOfS(K);
+        sCtx.save(); sCtx.setLineDash([5, 4]); sCtx.strokeStyle = colors.strikeColor; sCtx.lineWidth = 1.8;
+        sCtx.beginPath(); sCtx.moveTo(xK, pad.top); sCtx.lineTo(xK, pad.top + sPlotH); sCtx.stroke(); sCtx.restore();
+        sCtx.fillStyle = colors.strikeColor; sCtx.font = '600 12px sans-serif';
+        sCtx.textAlign = xK > pad.left + sPlotW - 95 ? 'right' : 'left'; sCtx.textBaseline = 'top';
+        sCtx.fillText(`Strike ${fmtMoney(K, 0)}`, xK + (xK > pad.left + sPlotW - 95 ? -6 : 6), pad.top + 4);
+      }
+
+      const curSX = xOfS(Math.min(maxS, Math.max(minS, S)));
+      sCtx.save(); sCtx.strokeStyle = colors.spotColor; sCtx.lineWidth = 2; sCtx.setLineDash([3, 3]);
+      sCtx.beginPath(); sCtx.moveTo(curSX, pad.top); sCtx.lineTo(curSX, pad.top + sPlotH); sCtx.stroke(); sCtx.restore();
+
+      const spotLabel = `Spot ${fmtMoney(S, 0)}`;
+      sCtx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const lblW = sCtx.measureText(spotLabel).width + 12;
+      const lblX = Math.min(pad.left + sPlotW - lblW - 4, Math.max(pad.left + 4, curSX - lblW / 2));
+      sCtx.fillStyle = colors.spotColor;
+      sCtx.beginPath(); sCtx.roundRect(lblX, pad.top + 24, lblW, 20, 5); sCtx.fill();
+      sCtx.fillStyle = '#ffffff'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
+      sCtx.fillText(spotLabel, lblX + lblW / 2, pad.top + 34);
+
+      if (state.hoverX !== null) {
+        const hx = xOfS(state.hoverX);
+        sCtx.strokeStyle = colors.fg; sCtx.globalAlpha = 0.45; sCtx.lineWidth = 1;
+        sCtx.beginPath(); sCtx.moveTo(hx, pad.top); sCtx.lineTo(hx, pad.top + sPlotH); sCtx.stroke();
+        sCtx.globalAlpha = 1;
+      }
+      sCtx.restore();
+
+      const modes = [];
+      if (state.showCall) modes.push('call');
+      if (state.showPut) modes.push('put');
+
+      if (!state.splitView) {
+        drawBottomSpotPanel(oCtx, { x0: pad.left, y0: pad.top, pw: oW - pad.left - pad.right, ph: oH - pad.top - pad.bottom, oH, minS, maxS, samples, K, S, modes, colors, cfg });
+      } else {
+        const gap = 74, singleW = Math.max(110, (oW - pad.left - pad.right - gap) / 2), ph = oH - pad.top - pad.bottom;
+        drawBottomSpotPanel(oCtx, { x0: pad.left, y0: pad.top, pw: singleW, ph, oH, minS, maxS, samples, K, S, modes: state.showCall ? ['call'] : [], title: 'CALL', colors, cfg });
+        drawBottomSpotPanel(oCtx, { x0: pad.left + singleW + gap, y0: pad.top, pw: singleW, ph, oH, minS, maxS, samples, K, S, modes: state.showPut ? ['put'] : [], title: 'PUT', colors, cfg, skipLeftTitle: true });
+      }
+    }
+
+    function drawBottomSpotPanel(ctx, env) {
+      const { x0, y0, pw, ph, oH, minS, maxS, samples, K, S, modes, title, colors, cfg, skipLeftTitle } = env;
+      const metric = state.metric;
+
+      if (modes.length === 0) {
+        ctx.strokeStyle = colors.border; ctx.strokeRect(x0, y0, pw, ph);
+        ctx.fillStyle = colors.muted; ctx.font = '500 13px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(title ? `${title} line hidden (toggled OFF)` : 'Turn Call or Put ON above to plot curves', x0 + pw / 2, y0 + ph / 2);
+        return;
+      }
+
+      let yMin = Infinity, yMax = -Infinity;
+      for (const pt of samples) {
+        for (const m of modes) {
+          const v = getMetricValue(pt.res, m, metric);
+          if (v < yMin) yMin = v; if (v > yMax) yMax = v;
+          if (metric === 'price') {
+            const intr = pt.res[m].intrinsic;
+            if (intr < yMin) yMin = intr; if (intr > yMax) yMax = intr;
+          }
+        }
+      }
+      if (Math.abs(yMax - yMin) < 1e-6) { yMin -= 0.5; yMax += 0.5; }
+      else { const margin = (yMax - yMin) * 0.1; yMin -= margin; yMax += margin; }
+      if (metric === 'price' && yMin < 0 && yMin > -1) yMin = 0;
+
+      const xOf = (val) => x0 + ((val - minS) / (maxS - minS)) * pw;
+      const yOf = (val) => y0 + ph - ((val - yMin) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = colors.border; ctx.lineWidth = 1;
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = colors.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (const yt of niceTicks(yMin, yMax, 5)) {
+        const y = yOf(yt);
+        if (y < y0 - 2 || y > y0 + ph + 2) continue;
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + pw, y); ctx.stroke();
+        ctx.fillText(metric === 'price' ? fmtAxisPrice(yt) : fmtGreek(yt, metric), x0 - 8, y);
+      }
+
+      if (yMin < 0 && yMax > 0) {
+        const yZero = yOf(0);
+        ctx.save(); ctx.strokeStyle = colors.muted; ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.moveTo(x0, yZero); ctx.lineTo(x0 + pw, yZero); ctx.stroke(); ctx.restore();
+      }
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (const xt of niceTicks(minS, maxS, Math.max(3, Math.floor(pw / 100)))) {
+        const x = xOf(xt);
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+        ctx.fillText(fmtAxisPrice(xt), x, y0 + ph + 6);
+      }
+
+      const yTitles = {
+        price: `Option Price (${cfg.currency})`, delta: 'Delta (\u0394)', gamma: 'Gamma (\u0393)',
+        theta: `Theta / day (${cfg.currency})`, vega: `Vega / 1% IV (${cfg.currency})`, rho: `Rho / 1% r (${cfg.currency})`
+      };
+      if (!skipLeftTitle) drawYAxisTitle(ctx, yTitles[metric], oH - 16, colors);
+
+      ctx.fillStyle = colors.muted; ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`Underlying Spot Price (${cfg.currency})`, x0 + pw / 2, oH - 2);
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x0, y0, pw, ph); ctx.clip();
+
+      if (K >= minS && K <= maxS) {
+        const xK = xOf(K);
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = colors.strikeColor; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(xK, y0); ctx.lineTo(xK, y0 + ph); ctx.stroke(); ctx.restore();
+      }
+      if (S >= minS && S <= maxS) {
+        const xS = xOf(S);
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = colors.spotColor; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(xS, y0); ctx.lineTo(xS, y0 + ph); ctx.stroke(); ctx.restore();
+      }
+
+      if (metric === 'price') {
+        for (const m of modes) {
+          ctx.save(); ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = m === 'call' ? colors.callColor : colors.putColor;
+          ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          samples.forEach((pt, idx) => { const x = xOf(pt.s), y = yOf(pt.res[m].intrinsic); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+          ctx.stroke(); ctx.restore();
+        }
+      }
+
+      for (const m of modes) {
+        const col = m === 'call' ? colors.callColor : colors.putColor;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        samples.forEach((pt, idx) => { const x = xOf(pt.s), y = yOf(getMetricValue(pt.res, m, metric)); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke();
+
+        if (S >= minS && S <= maxS) {
+          const curRes = computeBSM(S, K, state.vol / 100, state.div / 100, state.rate / 100, state.dte);
+          const curY = yOf(getMetricValue(curRes, m, metric));
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xOf(S), curY, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = colors.bg; ctx.lineWidth = 1.8; ctx.stroke();
+        }
+      }
+
+      if (state.hoverX !== null && state.hoverX >= minS && state.hoverX <= maxS) {
+        const hx = xOf(state.hoverX);
+        ctx.strokeStyle = colors.fg; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, y0); ctx.lineTo(hx, y0 + ph); ctx.stroke();
+        ctx.globalAlpha = 1;
+        const hRes = computeBSM(state.hoverX, K, state.vol / 100, state.div / 100, state.rate / 100, state.dte);
+        for (const m of modes) {
+          const hy = yOf(getMetricValue(hRes, m, metric));
+          ctx.fillStyle = m === 'call' ? colors.callColor : colors.putColor;
+          ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (title) {
+        ctx.font = '700 12px sans-serif';
+        ctx.fillStyle = title === 'CALL' ? colors.callColor : colors.putColor;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText(title, x0 + 8, y0 + 6);
+      }
+      ctx.restore();
+    }
+
+    function xValueFromCanvas(canvas, clientX, isSplit) {
+      const rect = canvas.getBoundingClientRect();
+      const padLeft = 82, padRight = 24, relX = clientX - rect.left;
+      let frac = 0;
+      if (!isSplit) {
+        frac = Math.min(1, Math.max(0, (relX - padLeft) / (rect.width - padLeft - padRight)));
+      } else {
+        const gap = 74, singleW = Math.max(110, (rect.width - padLeft - padRight - gap) / 2);
+        frac = relX <= padLeft + singleW + gap / 2
+          ? Math.min(1, Math.max(0, (relX - padLeft) / singleW))
+          : Math.min(1, Math.max(0, (relX - (padLeft + singleW + gap)) / singleW));
+      }
+      if (state.xAxis === 'time') return state.dte * (1 - frac);
+      const { minS, maxS } = getSpotRange();
+      return minS + frac * (maxS - minS);
+    }
+
+    function spotFromTopCanvasY(canvas, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const padTop = 18, padBottom = 42, ph = rect.height - padTop - padBottom;
+      const fracFromBottom = Math.min(1, Math.max(0, (rect.height - padBottom - (clientY - rect.top)) / ph));
+      return state.dragRange.yMinS + fracFromBottom * (state.dragRange.yMaxS - state.dragRange.yMinS);
+    }
+
+    const spotCanvasEl = document.getElementById('spot-canvas');
+    const optCanvasEl = document.getElementById('option-canvas');
+
+    spotCanvasEl.addEventListener('pointerdown', (e) => {
+      const cfg = getScaleCfg();
+      state.draggingSpot = true;
+      spotCanvasEl.setPointerCapture(e.pointerId);
+      if (state.xAxis === 'time') {
+        const endStd = state.spot * (state.vol / 100) * Math.sqrt(Math.max(0.01, state.dte) / 365);
+        let yMinS = Math.min(state.spot - endStd, state.strike, state.spot * 0.96);
+        let yMaxS = Math.max(state.spot + endStd, state.strike, state.spot * 1.04);
+        const yPadS = Math.max((yMaxS - yMinS) * 0.14, state.spot * 0.02);
+        state.dragRange = { yMinS: Math.max(0, yMinS - yPadS), yMaxS: yMaxS + yPadS };
+        state.spot = Math.max(cfg.step, roundToStep(spotFromTopCanvasY(spotCanvasEl, e.clientY), cfg.step));
+      } else {
+        state.dragRange = getSpotRange();
+        state.spot = Math.max(cfg.step, roundToStep(xValueFromCanvas(spotCanvasEl, e.clientX, false), cfg.step));
+        state.hoverX = state.spot;
+      }
+      syncControlsToDOM();
+      updateAll();
+    });
+
+    spotCanvasEl.addEventListener('pointermove', (e) => {
+      const cfg = getScaleCfg();
+      if (state.draggingSpot) {
+        if (state.xAxis === 'time') {
+          state.spot = Math.max(cfg.step, roundToStep(spotFromTopCanvasY(spotCanvasEl, e.clientY), cfg.step));
+        } else {
+          state.spot = Math.max(cfg.step, roundToStep(xValueFromCanvas(spotCanvasEl, e.clientX, false), cfg.step));
+          state.hoverX = state.spot;
+        }
+        syncControlsToDOM();
+        updateAll();
+      } else {
+        state.hoverX = xValueFromCanvas(spotCanvasEl, e.clientX, false);
+        updateAll();
+      }
+    });
+
+    const endDrag = () => {
+      if (state.draggingSpot) { state.draggingSpot = false; state.dragRange = null; drawCharts(); }
+    };
+    spotCanvasEl.addEventListener('pointerup', endDrag);
+    spotCanvasEl.addEventListener('pointercancel', endDrag);
+    spotCanvasEl.addEventListener('pointerleave', () => { if (!state.draggingSpot) { state.hoverX = null; updateAll(); } });
+    optCanvasEl.addEventListener('pointermove', (e) => { state.hoverX = xValueFromCanvas(optCanvasEl, e.clientX, state.splitView); updateAll(); });
+    optCanvasEl.addEventListener('pointerleave', () => { state.hoverX = null; updateAll(); });
+
+    function updateAll() { updateReadouts(); drawCharts(); }
+    window.addEventListener('resize', drawCharts);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(drawCharts);
+      ro.observe(spotCanvasEl); ro.observe(optCanvasEl);
+    }
+    styleToolbarButtons();
+    syncControlsToDOM();
+    updateAll();
+  </script>
+</body>
+</html>
