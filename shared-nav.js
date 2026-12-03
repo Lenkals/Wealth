@@ -143,23 +143,25 @@
       }
     });
 
-    // 5. Left Sidebar toggle + persistence
+    // 5. Left Sidebar toggle (overlay drawer — never pushes page content)
+    const sbEl = document.getElementById('left-sidebar');
     const sbBtn = document.getElementById('sidebar-toggle-btn');
     const sbClose = document.getElementById('sidebar-close-btn');
     const sbBackdrop = document.getElementById('sidebar-backdrop');
-    const savedSb = localStorage.getItem('tw-sidebar');
-    const defaultOpen = window.innerWidth >= 1200 ? savedSb !== 'closed' : savedSb === 'open';
-    if (defaultOpen) document.body.classList.add('sidebar-open');
+    document.body.classList.remove('sidebar-open');
 
     function setSidebar(open) {
+      if (!sbEl) return;
       document.body.classList.toggle('sidebar-open', open);
-      localStorage.setItem('tw-sidebar', open ? 'open' : 'closed');
-      setTimeout(() => window.dispatchEvent(new Event('resize')), 220);
     }
 
+    if (!sbEl && sbBtn) sbBtn.style.display = 'none';
     if (sbBtn) sbBtn.addEventListener('click', () => setSidebar(!document.body.classList.contains('sidebar-open')));
     if (sbClose) sbClose.addEventListener('click', () => setSidebar(false));
     if (sbBackdrop) sbBackdrop.addEventListener('click', () => setSidebar(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) setSidebar(false);
+    });
   }
 
   /* ── Mount partials into placeholders ── */
