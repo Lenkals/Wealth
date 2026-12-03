@@ -262,134 +262,45 @@
     }
     .tool-card:hover .tool-card-arrow { gap: var(--space-3); }
 
-    /* ── Footer ── */
-    .index-footer {
-      background: var(--color-surface);
-      border-top: 1px solid var(--color-border);
-      padding: var(--space-12) var(--space-8) var(--space-8);
-    }
-    .footer-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr 1fr;
-      gap: var(--space-8);
-    }
-    @media(max-width:768px){ .footer-inner { grid-template-columns: 1fr; } }
-    .footer-brand-name {
-      font-family: 'Playfair Display', serif;
-      font-size: var(--text-xl);
-      font-weight: 700;
-      color: var(--color-text);
-      margin-bottom: var(--space-2);
-    }
-    .footer-brand-sub {
-      font-size: var(--text-xs);
-      color: var(--color-text-muted);
-      line-height: 1.6;
-    }
-    .footer-col-title {
-      font-size: 0.62rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--color-text-faint);
-      margin-bottom: var(--space-4);
-    }
-    .footer-links { display: flex; flex-direction: column; gap: var(--space-2); }
-    .footer-links a {
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-      transition: color var(--transition);
-    }
-    .footer-links a:hover { color: var(--color-primary); }
-    .footer-bottom {
-      max-width: 1320px;
-      margin: var(--space-8) auto 0;
-      padding-top: var(--space-6);
-      border-top: 1px solid var(--color-divider);
+    /* ── Index Category Tabs ── */
+    .index-tabs {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
+      gap: var(--space-2);
       flex-wrap: wrap;
+      margin-bottom: var(--space-8);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .index-tab {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
       font-size: var(--text-xs);
-      color: var(--color-text-faint);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .index-tab:hover {
+      color: var(--color-text);
+      border-color: var(--color-primary);
+    }
+    .index-tab.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--btn-primary-text, #07101f);
     }
   </style>
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════
-     TOP NAV
-════════════════════════════════════════════ -->
-<nav class="top-nav" id="top-nav">
-  <div class="nav-inner">
-    <a href="index.html" class="nav-brand">
-      <div class="nav-logo">TW</div>
-      <div>
-        <span class="nav-brand-name">Thrivel Wealth</span>
-        <span class="nav-brand-tag">Private Client Services</span>
-      </div>
-    </a>
-
-    <div class="nav-links" id="nav-links">
-      <a href="index.html" class="nav-link active">Home</a>
-
-      <div class="nav-dropdown">
-        <button class="nav-link nav-dropdown-btn">
-          Markets
-          <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
-        </button>
-        <div class="nav-dropdown-menu">
-          <a href="dashboards/market-timings.html"><span class="menu-icon">🕐</span>Market Timings</a>
-          <a href="dashboards/trading-costs-dashboard.html"><span class="menu-icon">📊</span>Trading Costs</a>
-          <a href="dashboards/india-commodities-volume.html"><span class="menu-icon">🛢️</span>Commodities Volume</a>
-        </div>
-      </div>
-
-      <div class="nav-dropdown">
-        <button class="nav-link nav-dropdown-btn">
-          Options
-          <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
-        </button>
-        <div class="nav-dropdown-menu">
-          <a href="options/option-greeks-sim.html"><span class="menu-icon">📈</span>Options &amp; Greeks</a>
-          <a href="options/option-move-sim.html"><span class="menu-icon">🎯</span>Option Move %</a>
-        </div>
-      </div>
-
-      <div class="nav-dropdown">
-        <button class="nav-link nav-dropdown-btn">
-          Calculators
-          <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
-        </button>
-        <div class="nav-dropdown-menu">
-          <a href="calculators/retirement-calc.html"><span class="menu-icon">🏛️</span>Retirement Simulator</a>
-          <a href="calculators/liquid-return-calc.html"><span class="menu-icon">💧</span>Liquid Returns</a>
-          <a href="calculators/liquid-etf-parking-calc.html"><span class="menu-icon">🅿️</span>ETF Parking</a>
-          <a href="calculators/fno-tax-structure.html"><span class="menu-icon">⚡</span>F&amp;O Charges</a>
-          <div class="menu-divider"></div>
-          <a href="calculators/interest-calc.html"><span class="menu-icon">📐</span>Interest Calculator</a>
-          <a href="calculators/portfolio-tracker.html"><span class="menu-icon">💼</span>Portfolio Tracker</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="nav-right">
-      <div class="nav-clock-chip">
-        <span class="nav-clock-dot"></span>
-        <span id="nav-clock">--:-- IST</span>
-      </div>
-      <button class="nav-theme-btn" data-theme-toggle aria-label="Toggle theme">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-      <button class="nav-mobile-btn" id="nav-mobile-btn" aria-label="Open menu">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-      </button>
-    </div>
-  </div>
-</nav>
+<div id="site-header"></div>
+<div id="site-sidebar"></div>
 
 <!-- ═══════════════════════════════════════════
      HERO
@@ -418,11 +329,63 @@
       <div class="section-eyebrow">Platform</div>
       <h2 class="section-heading">Financial Tools</h2>
     </div>
-    <span class="badge badge-neutral">12 Tools</span>
+    <span class="badge badge-neutral" id="tools-count-badge">15 Tools</span>
+  </div>
+
+  <div class="index-tabs" id="index-tabs" role="tablist" aria-label="Tool Categories">
+    <button class="index-tab active" data-filter="all">All Tools (15)</button>
+    <button class="index-tab" data-filter="fundamental">🏛️ Fundamental Analysis</button>
+    <button class="index-tab" data-filter="markets">📊 Markets &amp; Analysis</button>
+    <button class="index-tab" data-filter="options">📈 Options &amp; Derivatives</button>
+    <button class="index-tab" data-filter="calculators">🧮 Calculators &amp; Simulators</button>
+  </div>
+
+  <!-- Fundamental Analysis -->
+  <div class="tool-category" data-category="fundamental">
+    <div class="tool-category-label">Fundamental Analysis &amp; Balance Sheet Intelligence</div>
+    <div class="tools-grid">
+
+      <a href="fundamentals/index.html" class="tool-card" style="--card-accent:#c9a84c;">
+        <div class="tool-card-top">
+          <div class="tool-card-icon">🏛️</div>
+          <span class="tool-card-tag">Landing Hub</span>
+        </div>
+        <div>
+          <div class="tool-card-title">Fundamental Analysis Hub</div>
+          <div class="tool-card-sub">3-Statement Blueprint (Balance Sheet, P&amp;L, Cash Flow), Economic Moat pillars, 10-Point Red Flags Checklist &amp; Intrinsic Value Estimator.</div>
+        </div>
+        <div class="tool-card-arrow">Open Fundamental Hub <span>→</span></div>
+      </a>
+
+      <a href="fundamentals/financial-ratios.html" class="tool-card" style="--card-accent:#60a5fa;">
+        <div class="tool-card-top">
+          <div class="tool-card-icon">📐</div>
+          <span class="tool-card-tag">25+ Ratios</span>
+        </div>
+        <div>
+          <div class="tool-card-title">Financial Ratios &amp; Concepts</div>
+          <div class="tool-card-sub">Solvency, Liquidity, ROE/ROCE, 3-Factor DuPont, Valuation (P/E, PEG, EV/EBITDA), Cash Conversion &amp; Live Ratio Sandbox calculator.</div>
+        </div>
+        <div class="tool-card-arrow">Open Ratios Sub-Page <span>→</span></div>
+      </a>
+
+      <a href="fundamentals/debt-equity-benchmarks.html" class="tool-card" style="--card-accent:#22c55e;">
+        <div class="tool-card-top">
+          <div class="tool-card-icon">⚖️</div>
+          <span class="tool-card-tag">16 Sectors</span>
+        </div>
+        <div>
+          <div class="tool-card-title">Safe D/E Benchmarks by Sector</div>
+          <div class="tool-card-sub">Dedicated industry-by-industry Safe Debt-to-Equity guide (IT, FMCG, Steel, Utilities, Banks/NBFCs), Ind AS 116 notes &amp; Live D/E Health Checker.</div>
+        </div>
+        <div class="tool-card-arrow">Open D/E Benchmarks <span>→</span></div>
+      </a>
+
+    </div>
   </div>
 
   <!-- Markets & Analysis -->
-  <div class="tool-category">
+  <div class="tool-category" data-category="markets">
     <div class="tool-category-label">Markets &amp; Analysis</div>
     <div class="tools-grid">
 
@@ -466,7 +429,7 @@
   </div>
 
   <!-- Options & Derivatives -->
-  <div class="tool-category">
+  <div class="tool-category" data-category="options">
     <div class="tool-category-label">Options &amp; Derivatives</div>
     <div class="tools-grid">
 
@@ -498,7 +461,7 @@
   </div>
 
   <!-- Calculators -->
-  <div class="tool-category">
+  <div class="tool-category" data-category="calculators">
     <div class="tool-category-label">Calculators &amp; Simulators</div>
     <div class="tools-grid">
 
@@ -591,50 +554,7 @@
 
 </section>
 
-<!-- ═══════════════════════════════════════════
-     FOOTER
-════════════════════════════════════════════ -->
-<footer class="index-footer">
-  <div class="footer-inner">
-    <div>
-      <div class="footer-brand-name">Thrivel Wealth</div>
-      <div class="footer-brand-sub">
-        Institutional-grade financial tools for India's serious investors and wealth managers.
-        Built with precision. Designed for clarity.
-      </div>
-    </div>
-    <div>
-      <div class="footer-col-title">Markets &amp; Analysis</div>
-      <div class="footer-links">
-        <a href="dashboards/market-timings.html">Market Timings (Global + MCX)</a>
-        <a href="dashboards/trading-costs-dashboard.html">Trading Costs Dashboard</a>
-        <a href="dashboards/india-commodities-volume.html">India Commodities Volume</a>
-      </div>
-    </div>
-    <div>
-      <div class="footer-col-title">Options &amp; Derivatives</div>
-      <div class="footer-links">
-        <a href="options/option-greeks-sim.html">Options &amp; Greeks Simulator</a>
-        <a href="options/option-move-sim.html">Option Move % Simulator</a>
-      </div>
-    </div>
-    <div>
-      <div class="footer-col-title">Calculators</div>
-      <div class="footer-links">
-        <a href="calculators/retirement-calc.html">Retirement Simulator</a>
-        <a href="calculators/liquid-return-calc.html">Liquid Return Calculator</a>
-        <a href="calculators/liquid-etf-parking-calc.html">ETF Parking Calculator</a>
-        <a href="calculators/fno-tax-structure.html">F&amp;O Scalping Charges</a>
-        <a href="calculators/interest-calc.html">Interest Calculator</a>
-        <a href="calculators/portfolio-tracker.html">Portfolio Tracker</a>
-      </div>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <div>© 2026 Thrivel Wealth · All rights reserved</div>
-    <div>Not financial advice. For educational &amp; tracking purposes only · India · FY 2026-27</div>
-  </div>
-</footer>
+<div id="site-footer"></div>
 
 <script>
 // ── IST Clock (hero removed; nav clock handled by shared-nav.js) ──
@@ -652,6 +572,25 @@ function updateClocks(){
 }
 updateClocks();
 setInterval(updateClocks,1000);
+
+// ── Index Category Tabs ──
+(function(){
+  const tabs = document.querySelectorAll('#index-tabs .index-tab');
+  const categories = document.querySelectorAll('.tool-category[data-category]');
+  const badge = document.getElementById('tools-count-badge');
+  const counts = { all: '15 Tools', fundamental: '3 Modules', markets: '3 Tools', options: '2 Tools', calculators: '7 Tools' };
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+      categories.forEach(cat => {
+        cat.style.display = (filter === 'all' || cat.dataset.category === filter) ? '' : 'none';
+      });
+      if (badge && counts[filter]) badge.textContent = counts[filter];
+    });
+  });
+})();
 </script>
 <script src="shared-nav.js"></script>
 </body>

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safe Debt-to-Equity (D/E) Sector Benchmarks — Thrivel Wealth</title>
+  <meta name="description" content="Comprehensive Balance Sheet benchmark of Safe Debt-to-Equity (D/E) ratios across 16 industry sectors, Ind AS 116 lease adjustments, Banking/NBFC exceptions, and an interactive D/E Health Checker." />
+  <link rel="stylesheet" href="../shared.css" />
+  <script>!function(){var t=localStorage.getItem('tw-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}();</script>
+  <style>
+    .fa-subnav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-6);
+      padding: var(--space-2);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+    }
+    .fa-subnav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 9px 16px;
+      border-radius: var(--radius-lg);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      transition: all var(--transition);
+      text-decoration: none;
+    }
+    .fa-subnav-link:hover { color: var(--color-text); background: var(--color-surface-offset); }
+    .fa-subnav-link.active {
+      background: var(--color-primary);
+      color: var(--btn-primary-text, #07101f);
+      box-shadow: var(--shadow-sm);
+    }
+    .fa-subnav-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(0,0,0,0.18);
+      color: inherit;
+    }
+    .fa-subnav-link:not(.active) .fa-subnav-badge {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+    }
+
+    /* ── Balance Sheet Nuance Cards ── */
+    .nuance-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    @media(max-width: 1000px) { .nuance-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media(max-width: 560px) { .nuance-grid { grid-template-columns: 1fr; } }
+    .nuance-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .nuance-tag {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-primary);
+    }
+    .nuance-title {
+      font-family: 'Playfair Display', serif;
+      font-size: var(--text-base);
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .nuance-body {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+    .formula-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+      border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+      margin-top: auto;
+    }
+
+    /* ── Interactive D/E Checker ── */
+    .checker-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-6);
+      margin-bottom: var(--space-8);
+      box-shadow: var(--shadow-sm);
+    }
+    .checker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+    @media(max-width: 860px) { .checker-grid { grid-template-columns: 1fr; } }
+    .checker-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+    }
+    @media(max-width: 520px) { .checker-inputs { grid-template-columns: 1fr; } }
+    .checker-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+    @media(max-width: 520px) { .checker-metrics { grid-template-columns: 1fr; } }
+    .metric-box {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-4);
+    }
+    .metric-lbl {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    /* Spectrum Gauge */
+    .gauge-wrap {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin-bottom: 6px;
+    }
+    .gauge-track {
+      position: relative;
+      height: 12px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      overflow: visible;
+    }
+    .gauge-zone-safe {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: color-mix(in srgb, var(--color-success) 38%, transparent);
+      border-radius: var(--radius-full) 0 0 var(--radius-full);
+    }
+    .gauge-zone-warn {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: color-mix(in srgb, var(--color-warning) 35%, transparent);
+    }
+    .gauge-zone-risk {
+      position: absolute;
+      top: 0; bottom: 0;
+      right: 0;
+      background: color-mix(in srgb, var(--color-error) 35%, transparent);
+      border-radius: 0 var(--radius-full) var(--radius-full) 0;
+    }
+    .gauge-pin {
+      position: absolute;
+      top: -5px;
+      width: 4px;
+      height: 22px;
+      background: var(--color-primary);
+      border-radius: 2px;
+      box-shadow: 0 0 0 2px var(--color-bg);
+      transform: translateX(-50%);
+      transition: left 220ms ease;
+    }
+    .gauge-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--color-text-faint);
+      margin-top: 6px;
+    }
+
+    /* ── Visual Corridor Chart ── */
+    .corridor-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5) var(--space-6);
+      margin-bottom: var(--space-8);
+      box-shadow: var(--shadow-sm);
+    }
+    .corridor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: var(--space-4);
+    }
+    .corridor-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 90px;
+      gap: var(--space-3);
+      align-items: center;
+      font-size: var(--text-xs);
+    }
+    @media(max-width: 680px) {
+      .corridor-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+    .corridor-name { font-weight: 600; color: var(--color-text); }
+    .corridor-track {
+      position: relative;
+      height: 10px;
+      background: var(--color-surface-offset);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-divider);
+      overflow: hidden;
+    }
+    .corridor-ideal {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: var(--color-success);
+      opacity: 0.85;
+      border-radius: var(--radius-full);
+    }
+    .corridor-safe {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: color-mix(in srgb, var(--color-primary) 50%, transparent);
+      border-radius: var(--radius-full);
+    }
+    .corridor-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--color-primary);
+      text-align: right;
+    }
+    @media(max-width: 680px) { .corridor-val { text-align: left; } }
+
+    /* ── Filter & Benchmark Table ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-5);
+    }
+    .cat-pills { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .search-wrap { position: relative; min-width: 240px; flex: 0 1 300px; }
+    .search-wrap input {
+      width: 100%;
+      padding: 8px 14px 8px 34px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: var(--text-xs);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--color-primary); }
+    .search-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 0.8rem; color: var(--color-text-faint); pointer-events: none;
+    }
+
+    .table-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--space-6);
+    }
+    .de-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 940px;
+      font-size: var(--text-xs);
+    }
+    .de-table thead th {
+      text-align: left;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-text-muted);
+      background: var(--color-surface-offset);
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 2px solid var(--color-divider);
+      white-space: nowrap;
+    }
+    .de-table tbody td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-divider);
+      vertical-align: top;
+      color: var(--color-text);
+      line-height: 1.55;
+    }
+    .de-table tbody tr:last-child td { border-bottom: none; }
+    .de-table tbody tr:hover { background: var(--color-primary-dim); }
+    .sec-name { font-weight: 700; font-size: var(--text-sm); color: var(--color-text); }
+    .sec-sub { font-size: 0.68rem; color: var(--color-text-muted); margin-top: 2px; }
+    .de-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+    .de-ideal { background: var(--color-success-bg); color: var(--color-success); }
+    .de-safe  { background: var(--color-primary-highlight); color: var(--color-primary); }
+    .de-flag  { background: var(--color-error-bg); color: var(--color-error); }
+    .de-spec  { background: var(--color-blue-bg); color: var(--color-blue); }
+  </style>
+</head>
+<body>
+
+<div id="site-header"></div>
+<div id="site-sidebar"></div>
+
+<div class="page-wrapper">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="index.html">Fundamental Analysis</a>
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-current">Safe D/E Benchmarks by Sector</span>
+  </nav>
+
+  <!-- Sub-page Navigation Tabs -->
+  <div class="fa-subnav" role="navigation" aria-label="Fundamental Analysis Sections">
+    <a href="index.html" class="fa-subnav-link">
+      <span>🏛️</span> Overview &amp; Frameworks
+    </a>
+    <a href="financial-ratios.html" class="fa-subnav-link">
+      <span>📐</span> Financial Ratios &amp; Concepts
+      <span class="fa-subnav-badge">25+ Ratios</span>
+    </a>
+    <a href="debt-equity-benchmarks.html" class="fa-subnav-link active">
+      <span>⚖️</span> Safe D/E Sector Benchmarks
+      <span class="fa-subnav-badge">16 Sectors</span>
+    </a>
+  </div>
+
+  <div class="page-hero">
+    <div class="page-hero-label">Dedicated Reference · Balance Sheet Solvency</div>
+    <h1 class="page-hero-title">Safe Debt-to-Equity (D/E) Benchmarks by Industry</h1>
+    <p class="page-hero-sub">
+      A "safe" Debt-to-Equity ratio depends heavily on capital intensity, asset tangibility, and cash flow stability. Use these 16 sector benchmarks, Ind AS 116 lease rules, and the live D/E Health Checker to audit any Balance Sheet.
+    </p>
+  </div>
+
+  <!-- 4 Balance Sheet Rules -->
+  <section class="nuance-grid" aria-label="Balance Sheet Debt-to-Equity Fundamentals">
+    <div class="nuance-card">
+      <div class="nuance-tag">01 · Balance Sheet Formula</div>
+      <div class="nuance-title">Gross vs Net D/E</div>
+      <p class="nuance-body">
+        Include both Long-Term and Short-Term Borrowings plus Lease Liabilities. Subtract unrestricted Cash &amp; Liquid Investments to compute Net D/E—crucial for cash-rich conglomerates.
+      </p>
+      <div class="formula-pill">D/E = Total Debt / Shareholders' Equity</div>
+    </div>
+    <div class="nuance-card">
+      <div class="nuance-tag">02 · Why Sectors Differ</div>
+      <div class="nuance-title">Cash Predictability &amp; Assets</div>
+      <p class="nuance-body">
+        Regulated power utilities with 25-year PPAs comfortably carry 1.2x–1.8x debt. Cyclical commodities or asset-light IT firms face severe distress at those same ratios.
+      </p>
+      <div class="formula-pill">Safe = Stability × Asset Collateral</div>
+    </div>
+    <div class="nuance-card">
+      <div class="nuance-tag">03 · Accounting Caveat</div>
+      <div class="nuance-title">Ind AS 116 Lease Impact</div>
+      <p class="nuance-body">
+        Retail, Aviation, Hospitals, and Telecom capitalize long-term store/aircraft/tower leases onto the Balance Sheet as Debt. Compare financial borrowings separately from lease liabilities.
+      </p>
+      <div class="formula-pill">Ex-Lease D/E = Bank Debt / Equity</div>
+    </div>
+    <div class="nuance-card">
+      <div class="nuance-tag">04 · Lender Exception</div>
+      <div class="nuance-title">Banks &amp; NBFCs Excluded</div>
+      <p class="nuance-body">
+        Deposits and wholesale borrowings are a Bank/NBFC's raw material, so D/E naturally sits at 3x–10x. Judge lenders via Capital Adequacy (CRAR), Tier-1, and Net NPA instead.
+      </p>
+      <div class="formula-pill">Lenders: Use CRAR &ge; 15%, Not D/E</div>
+    </div>
+  </section>
+
+  <!-- Interactive Safe D/E Health Checker -->
+  <section class="checker-card" aria-label="Interactive D/E Health Checker">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-5);padding-bottom:var(--space-4);border-bottom:1px solid var(--color-divider);">
+      <div>
+        <div class="page-hero-label" style="margin-bottom:4px;">Interactive Balance Sheet Audit</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:var(--text-xl);color:var(--color-text);">Sector D/E Health Checker</h2>
+      </div>
+      <span class="badge badge-primary" id="chk-sector-badge">IT Services &amp; Software</span>
+    </div>
+
+    <div class="checker-grid">
+      <div class="checker-inputs">
+        <div class="field-group" style="grid-column:1/-1;margin-bottom:0;">
+          <label class="field-label" for="chk-sector">Select Industry Sector</label>
+          <select class="field-input" id="chk-sector"></select>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="chk-debt">Total Debt + Leases (₹ Cr)</label>
+          <input type="number" class="field-input mono" id="chk-debt" value="420" min="0" step="10" />
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="chk-cash">Cash &amp; Liquid Inv. (₹ Cr)</label>
+          <input type="number" class="field-input mono" id="chk-cash" value="1100" min="0" step="10" />
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="chk-eq">Shareholders' Equity (₹ Cr)</label>
+          <input type="number" class="field-input mono" id="chk-eq" value="3200" min="1" step="50" />
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="chk-ebit">Annual EBIT (₹ Cr)</label>
+          <input type="number" class="field-input mono" id="chk-ebit" value="1450" step="10" />
+        </div>
+        <div class="field-group" style="grid-column:1/-1;margin-bottom:0;">
+          <label class="field-label" for="chk-int">Annual Finance / Interest Cost (₹ Cr)</label>
+          <input type="number" class="field-input mono" id="chk-int" value="45" min="0" step="5" />
+        </div>
+      </div>
+
+      <div>
+        <div class="checker-metrics">
+          <div class="metric-box">
+            <div class="metric-lbl">Gross D/E Ratio</div>
+            <div class="metric-val" id="chk-de">0.13x</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">Net D/E Ratio</div>
+            <div class="metric-val" id="chk-nde">-0.21x</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">Interest Coverage</div>
+            <div class="metric-val" id="chk-icr">32.2x</div>
+          </div>
+        </div>
+
+        <div class="gauge-wrap" id="chk-gauge-wrap">
+          <div class="gauge-labels">
+            <span>Ideal: <strong id="g-ideal" class="text-success">0.00–0.15x</strong></span>
+            <span>Safe Cap: <strong id="g-safe" class="text-primary">0.25x</strong></span>
+            <span>Red Flag: <strong id="g-flag" class="text-error">&gt; 0.50x</strong></span>
+          </div>
+          <div class="gauge-track">
+            <div class="gauge-zone-safe" id="gz-safe"></div>
+            <div class="gauge-zone-warn" id="gz-warn"></div>
+            <div class="gauge-zone-risk" id="gz-risk"></div>
+            <div class="gauge-pin" id="g-pin" style="left:10%;"></div>
+          </div>
+          <div class="gauge-scale">
+            <span>0.0x</span>
+            <span id="gs-mid">1.25x</span>
+            <span id="gs-max">2.50x+</span>
+          </div>
+        </div>
+
+        <div class="verdict-box" id="chk-verdict"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual Corridor Comparison -->
+  <section class="corridor-card" aria-label="Sector Safe D/E Comparison Chart">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-4);flex-wrap:wrap;">
+      <div>
+        <div class="page-hero-label" style="margin-bottom:4px;">Visual Benchmark Spectrum (0.0x – 2.5x)</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:var(--text-xl);color:var(--color-text);">Safe Operating D/E Corridor Across Industries</h2>
+      </div>
+      <div style="display:flex;gap:var(--space-4);font-size:0.68rem;color:var(--color-text-muted);">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--color-success);margin-right:4px;"></span>Ideal / Conservative</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--color-primary) 60%,transparent);margin-right:4px;"></span>Safe Upper Corridor</span>
+      </div>
+    </div>
+    <div class="corridor-list" id="corridor-list"></div>
+  </section>
+
+  <!-- Filter + Search -->
+  <div class="filter-bar">
+    <div class="cat-pills" id="sec-pills">
+      <button class="inst-btn active" data-cat="all">All Sectors (16)</button>
+      <button class="inst-btn" data-cat="asset-light">Asset-Light &amp; Consumer</button>
+      <button class="inst-btn" data-cat="manufacturing">Manufacturing &amp; Cyclicals</button>
+      <button class="inst-btn" data-cat="capex">Heavy Capex &amp; Utilities</button>
+      <button class="inst-btn" data-cat="financials">Financials (Special)</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="sec-search" placeholder="Search sector, Steel, IT, Pharma, Bank..." aria-label="Search industry sector" />
+    </div>
+  </div>
+
+  <!-- Master Benchmark Table -->
+  <div class="table-card">
+    <table class="de-table">
+      <thead>
+        <tr>
+          <th>Industry Sector &amp; Sub-Segments</th>
+          <th>Ideal / Conservative</th>
+          <th>Safe Operating Range</th>
+          <th>Red Flag Threshold</th>
+          <th>Typical Indian Listed Profile</th>
+          <th>Balance Sheet Rationale &amp; Companion Metric</th>
+        </tr>
+      </thead>
+      <tbody id="de-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="verdict-box">
+    <strong>Analytical Disclaimer:</strong> Safe D/E corridors represent institutional reference ranges derived from capital structure norms across NSE/BSE-listed corporates and global corporate finance standards. Always cross-verify D/E alongside <strong>Interest Coverage (&ge; 3.0x)</strong>, <strong>Net Debt / EBITDA (&le; 2.5x non-utility)</strong>, <strong>debt maturity schedule</strong>, and <strong>promoter share pledges</strong>.
+  </div>
+</div>
+
+<script>
+(function() {
+  const SECTORS = [
+    {
+      id: 'it', cat: 'asset-light',
+      name: 'IT Services, SaaS & Digital Tech',
+      sub: 'Software Consulting, BPO, Cloud Platforms',
+      idealMin: 0.00, idealMax: 0.15, safeMax: 0.25, redFlag: 0.50,
+      idealTxt: '0.00 – 0.15x', safeTxt: '0.00 – 0.25x', flagTxt: '> 0.50x',
+      indiaProfile: 'TCS, Infosys, HCLTech, LTIMindtree typically run 0.00–0.12x (mostly lease liabilities, Net Cash).',
+      rationale: 'Asset-light human capital model with high FCF conversion (>85% of PAT). Debt is rarely needed except short-term M&A bridge loans. Pair with CFO/PAT & Debtor Days.'
+    },
+    {
+      id: 'fmcg', cat: 'asset-light',
+      name: 'FMCG & Consumer Staples',
+      sub: 'Personal Care, Packaged Foods, Beverages, Tobacco',
+      idealMin: 0.00, idealMax: 0.20, safeMax: 0.35, redFlag: 0.70,
+      idealTxt: '0.00 – 0.20x', safeTxt: '0.00 – 0.35x', flagTxt: '> 0.70x',
+      indiaProfile: 'HUL, ITC, Nestle India, Colgate sit near 0.00–0.15x; acquisitive peers up to 0.35x.',
+      rationale: 'Negative or near-zero Cash Conversion Cycle generates float from distributors. High debt in staples usually signals overpaying for acquisitions. Pair with ROCE & Gross Margin.'
+    },
+    {
+      id: 'pharma', cat: 'asset-light',
+      name: 'Pharmaceuticals & Healthcare',
+      sub: 'Formulations, APIs, Diagnostics, Hospitals',
+      idealMin: 0.00, idealMax: 0.35, safeMax: 0.55, redFlag: 0.85,
+      idealTxt: '0.00 – 0.35x', safeTxt: '0.10 – 0.55x', flagTxt: '> 0.85x',
+      indiaProfile: 'Sun Pharma, Cipla, Dr. Reddy\'s run 0.05–0.25x; expanding Hospital chains ~0.35–0.65x.',
+      rationale: 'Strong cash generation funds ongoing R&D and USFDA plant compliance; hospitals need moderate project debt for new beds. Pair with Net Debt/EBITDA & R&D % of Sales.'
+    },
+    {
+      id: 'capital-goods', cat: 'manufacturing',
+      name: 'Capital Goods, Engineering & Defence',
+      sub: 'Industrial Machinery, Turbines, Defence Electronics',
+      idealMin: 0.00, idealMax: 0.30, safeMax: 0.55, redFlag: 0.90,
+      idealTxt: '0.00 – 0.30x', safeTxt: '0.10 – 0.55x', flagTxt: '> 0.90x',
+      indiaProfile: 'BEL, ABB, Siemens, Cummins run near zero debt; L&T (standalone/ex-finance) ~0.20–0.45x.',
+      rationale: 'Healthy order-book leaders collect customer advances that self-fund working capital. Rising D/E warns of delayed PSU/client payments. Pair with Working Capital Days & Order Book/Sales.'
+    },
+    {
+      id: 'auto', cat: 'manufacturing',
+      name: 'Automobiles & Auto Ancillaries',
+      sub: 'PV/2W OEMs, Commercial Vehicles, EVs, Forgings',
+      idealMin: 0.00, idealMax: 0.35, safeMax: 0.60, redFlag: 1.00,
+      idealTxt: '0.00 – 0.35x', safeTxt: '0.10 – 0.60x', flagTxt: '> 1.00x',
+      indiaProfile: 'Maruti, Bajaj Auto, Eicher ~0.00–0.15x; global/CV OEMs & capex-heavy ancillaries 0.30–0.70x.',
+      rationale: 'Demand is cyclical and EV/emission transitions require heavy R&D and tooling capex. Exclude captive auto-finance subsidiaries when computing core OEM D/E.'
+    },
+    {
+      id: 'retail', cat: 'asset-light',
+      name: 'Retail, QSR & Apparel',
+      sub: 'Supermarkets, Jewellery, Quick-Service Restaurants, Fashion',
+      idealMin: 0.00, idealMax: 0.40, safeMax: 0.65, redFlag: 1.10,
+      idealTxt: '0.00 – 0.40x', safeTxt: '0.15 – 0.65x', flagTxt: '> 1.10x',
+      indiaProfile: 'DMart ~0.05x (owns stores); Trent, Titan, Jubilant show 0.25–0.75x largely from Ind AS 116 store leases.',
+      rationale: 'Crucial Ind AS 116 caveat: capitalized store rental leases appear as Debt. Always inspect Ex-Lease Bank Debt / Equity alongside Same-Store Sales Growth (SSSG).'
+    },
+    {
+      id: 'chemicals', cat: 'manufacturing',
+      name: 'Chemicals & Specialty Chemicals',
+      sub: 'Agrochemicals, Fluorochemicals, Dyes, Pigments',
+      idealMin: 0.10, idealMax: 0.45, safeMax: 0.65, redFlag: 1.00,
+      idealTxt: '0.10 – 0.45x', safeTxt: '0.20 – 0.65x', flagTxt: '> 1.00x',
+      indiaProfile: 'Pidilite ~0.05x; SRF, Navin Fluorine, Deepak Nitrite typically 0.15–0.50x during capex cycles.',
+      rationale: 'Multi-year plant expansions temporarily lift D/E before utilization ramps. Dangerous if capex coincides with China dumping/margin compression. Pair with Fixed Asset Turnover.'
+    },
+    {
+      id: 'textiles', cat: 'manufacturing',
+      name: 'Textiles, Garments & Paper',
+      sub: 'Spinning, Home Textiles, Integrated Apparel, Packaging',
+      idealMin: 0.15, idealMax: 0.50, safeMax: 0.80, redFlag: 1.25,
+      idealTxt: '0.15 – 0.50x', safeTxt: '0.25 – 0.80x', flagTxt: '> 1.25x',
+      indiaProfile: 'Page Industries ~0.15x; integrated cotton/spinning exporters run 0.45–0.85x (TUFS/WC loans).',
+      rationale: 'Seasonal raw-cotton procurement drives short-term working capital debt, while spinning mills carry fixed-asset debt. Pair with Inventory Days & Interest Coverage.'
+    },
+    {
+      id: 'cement', cat: 'manufacturing',
+      name: 'Cement & Building Materials',
+      sub: 'Clinker/Grinding Plants, Pipes, Ceramics, Tiles',
+      idealMin: 0.00, idealMax: 0.45, safeMax: 0.70, redFlag: 1.20,
+      idealTxt: '0.00 – 0.45x', safeTxt: '0.15 – 0.70x', flagTxt: '> 1.20x',
+      indiaProfile: 'UltraTech, Shree Cement, Ambuja maintain 0.00–0.35x; mid-tier challengers 0.40–0.80x.',
+      rationale: 'Regional pricing discipline and high EBITDA/tonne allow steady deleveraging post-expansion. Over-leveraged acquirers suffer in monsoon/real-estate slowdowns.'
+    },
+    {
+      id: 'oil-gas', cat: 'capex',
+      name: 'Oil, Gas & Petrochemicals',
+      sub: 'Refining, Upstream E&P, City Gas Distribution (CGD)',
+      idealMin: 0.15, idealMax: 0.55, safeMax: 0.85, redFlag: 1.30,
+      idealTxt: '0.15 – 0.55x', safeTxt: '0.25 – 0.85x', flagTxt: '> 1.30x',
+      indiaProfile: 'CGD firms (IGL/MGL) ~0.00–0.10x; Reliance ~0.35–0.45x; OMCs (IOCL/BPCL/HPCL) 0.50–1.00x.',
+      rationale: 'Huge refining and pipeline capex funded by steady energy throughput. OMCs see working-capital debt swings when crude spikes or marketing margins freeze.'
+    },
+    {
+      id: 'real-estate', cat: 'manufacturing',
+      name: 'Real Estate & Urban Development',
+      sub: 'Residential Developers, Commercial REITs, SEZs',
+      idealMin: 0.10, idealMax: 0.55, safeMax: 0.90, redFlag: 1.40,
+      idealTxt: '0.10 – 0.55x', safeTxt: '0.25 – 0.90x', flagTxt: '> 1.40x',
+      indiaProfile: 'Post-RERA leaders (DLF, Lodha, Oberoi, Prestige) deleveraged to 0.05–0.70x; REITs ~0.35–0.55x.',
+      rationale: 'High inventory cycle + interest-rate sensitivity destroyed >1.5x leveraged builders in prior cycles. Pair with Operating Cash Surplus & Pre-Sales / Net Debt.'
+    },
+    {
+      id: 'metals', cat: 'manufacturing',
+      name: 'Metals, Mining & Steel',
+      sub: 'Integrated Steel, Aluminium, Copper, Coal & Iron Ore',
+      idealMin: 0.15, idealMax: 0.65, safeMax: 1.00, redFlag: 1.50,
+      idealTxt: '0.15 – 0.65x', safeTxt: '0.35 – 1.00x', flagTxt: '> 1.50x',
+      indiaProfile: 'Debt-free miners (Coal India/NMDC <0.15x); Integrated steel/aluminium majors (Tata Steel, JSW, Hindalco) 0.50–1.00x.',
+      rationale: 'Severe commodity price cyclicality means debt safe at cycle peak becomes lethal in a steel bust. Target Net Debt/EBITDA <= 2.0x–2.5x across mid-cycle.'
+    },
+    {
+      id: 'aviation', cat: 'capex',
+      name: 'Aviation, Logistics & Hospitality',
+      sub: 'Airlines, Hotels, Ports-to-Trucking Supply Chain',
+      idealMin: 0.20, idealMax: 0.80, safeMax: 1.30, redFlag: 2.00,
+      idealTxt: '0.20 – 0.80x', safeTxt: '0.40 – 1.30x', flagTxt: '> 2.00x',
+      indiaProfile: 'Hotels (Indian Hotels/EIH) 0.15–0.45x; Airlines (IndiGo) carry higher lease liabilities under Ind AS 116.',
+      rationale: 'Aircraft operating leases and hotel real estate create high fixed obligations. Watch Cash Buffer + Ex-Lease Debt and EBITDAR / (Interest + Lease Rent).'
+    },
+    {
+      id: 'telecom', cat: 'capex',
+      name: 'Telecom & Digital Infrastructure',
+      sub: 'Wireless Carriers, Fibre Networks, Tower Cos',
+      idealMin: 0.50, idealMax: 1.10, safeMax: 1.60, redFlag: 2.30,
+      idealTxt: '0.50 – 1.10x', safeTxt: '0.80 – 1.60x', flagTxt: '> 2.30x',
+      indiaProfile: 'Bharti Airtel ~1.10–1.70x (includes spectrum + tower leases); oligopoly FCF drives rapid deleveraging.',
+      rationale: 'Massive upfront spectrum auctions and 5G/fibre rollouts require multi-year debt, offset by sticky monthly ARPU subscription cash flows. Track Net Debt/EBITDA <= 2.5x.'
+    },
+    {
+      id: 'utilities', cat: 'capex',
+      name: 'Power Utilities, Transmission & Renewables',
+      sub: 'Thermal/Solar/Wind Generation, Power Grid, EPC Infra',
+      idealMin: 0.80, idealMax: 1.40, safeMax: 2.00, redFlag: 2.60,
+      idealTxt: '0.80 – 1.40x', safeTxt: '1.00 – 2.00x', flagTxt: '> 2.60x',
+      indiaProfile: 'NTPC, Power Grid, Tata Power, NHPC routinely operate at 1.10–1.85x under 70:30 project financing.',
+      rationale: 'Regulated ROE (CERC norms) or 25-year sovereign-backed PPAs provide predictable cash flows matching 70:30 debt-equity project structures. Pair with DSCR & Discom Receivable Days.'
+    },
+    {
+      id: 'banks', cat: 'financials',
+      name: 'Banking, NBFCs & Financial Services',
+      sub: 'Private/PSU Banks, Housing Finance, Vehicle & Gold NBFCs',
+      idealMin: null, idealMax: null, safeMax: null, redFlag: null,
+      idealTxt: 'N/A (Use CRAR)', safeTxt: '3.0x – 9.0x (Normal)', flagTxt: 'CRAR < 15%',
+      indiaProfile: 'Top Banks run ~6–10x (deposits count as liabilities); NBFCs run ~2.5–5.5x leverage.',
+      rationale: 'Debt/Deposits are the raw material of lending—standard D/E does NOT apply! Evaluate solvency via Capital Adequacy (CRAR >= 15%), Tier-1 %, GNPA/NNPA, and Provision Coverage.',
+      special: true
+    }
+  ];
+
+  const selectEl = document.getElementById('chk-sector');
+  SECTORS.forEach((s, idx) => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.name;
+    if (idx === 0) opt.selected = true;
+    selectEl.appendChild(opt);
+  });
+
+  function updateChecker() {
+    const sec = SECTORS.find(s => s.id === selectEl.value) || SECTORS[0];
+    document.getElementById('chk-sector-badge').textContent = sec.name;
+
+    const debt = Math.max(0, parseFloat(document.getElementById('chk-debt').value) || 0);
+    const cash = Math.max(0, parseFloat(document.getElementById('chk-cash').value) || 0);
+    const eq = Math.max(0.01, parseFloat(document.getElementById('chk-eq').value) || 1);
+    const ebit = parseFloat(document.getElementById('chk-ebit').value) || 0;
+    const intr = Math.max(0, parseFloat(document.getElementById('chk-int').value) || 0);
+
+    const de = debt / eq;
+    const nde = (debt - cash) / eq;
+    const icr = intr > 0 ? ebit / intr : 99;
+
+    const deEl = document.getElementById('chk-de');
+    const ndeEl = document.getElementById('chk-nde');
+    const icrEl = document.getElementById('chk-icr');
+
+    deEl.textContent = de.toFixed(2) + 'x';
+    ndeEl.textContent = nde.toFixed(2) + 'x';
+    icrEl.textContent = intr > 0 ? icr.toFixed(1) + 'x' : 'Debt-Free';
+
+    ndeEl.className = 'metric-val ' + (nde <= 0 ? 'text-success' : 'text-muted');
+    icrEl.className = 'metric-val ' + (icr >= 3 ? 'text-success' : icr >= 1.5 ? 'text-warning' : 'text-error');
+
+    const vEl = document.getElementById('chk-verdict');
+
+    if (sec.special) {
+      deEl.className = 'metric-val text-primary';
+      document.getElementById('g-ideal').textContent = 'CRAR >= 15%';
+      document.getElementById('g-safe').textContent = 'NBFC 3–5.5x';
+      document.getElementById('g-flag').textContent = 'CRAR < 12%';
+      document.getElementById('gz-safe').style.left = '0%';
+      document.getElementById('gz-safe').style.width = '55%';
+      document.getElementById('gz-warn').style.left = '55%';
+      document.getElementById('gz-warn').style.width = '25%';
+      document.getElementById('gz-risk').style.left = '80%';
+      document.getElementById('gs-mid').textContent = '5.0x';
+      document.getElementById('gs-max').textContent = '10.0x+';
+      document.getElementById('g-pin').style.left = Math.min(98, (de / 10) * 100) + '%';
+      vEl.innerHTML = '<strong>Financial Sector Rule:</strong> Standard D/E (' + de.toFixed(2) + 'x) is <em>not</em> a distress indicator for Banks/NBFCs because customer deposits and borrowings fund loan books. Verify <strong>CRAR (&ge; 15%)</strong>, <strong>Net NPA</strong>, and <strong>ALM mismatch</strong> instead.';
+      return;
+    }
+
+    const scaleMax = Math.max(sec.redFlag * 1.35, 1.0);
+    const safeEndPct = (sec.safeMax / scaleMax) * 100;
+    const flagStartPct = (sec.redFlag / scaleMax) * 100;
+
+    document.getElementById('g-ideal').textContent = sec.idealTxt;
+    document.getElementById('g-safe').textContent = sec.safeMax.toFixed(2) + 'x';
+    document.getElementById('g-flag').textContent = '> ' + sec.redFlag.toFixed(2) + 'x';
+
+    document.getElementById('gz-safe').style.left = '0%';
+    document.getElementById('gz-safe').style.width = safeEndPct + '%';
+    document.getElementById('gz-warn').style.left = safeEndPct + '%';
+    document.getElementById('gz-warn').style.width = Math.max(0, flagStartPct - safeEndPct) + '%';
+    document.getElementById('gz-risk').style.left = flagStartPct + '%';
+
+    document.getElementById('gs-mid').textContent = (scaleMax / 2).toFixed(2) + 'x';
+    document.getElementById('gs-max').textContent = scaleMax.toFixed(2) + 'x+';
+
+    const pinPct = Math.min(98, Math.max(1, (de / scaleMax) * 100));
+    document.getElementById('g-pin').style.left = pinPct + '%';
+
+    if (de <= sec.idealMax) {
+      deEl.className = 'metric-val text-success';
+      vEl.innerHTML = '<strong class="text-success">Conservative / Ideal Zone (' + de.toFixed(2) + 'x):</strong> Well within the ideal range (' + sec.idealTxt + ') for <strong>' + sec.name + '</strong>.' + (nde <= 0 ? ' Company is <strong>Net Cash</strong>.' : '') + ' ' + sec.rationale;
+    } else if (de <= sec.safeMax) {
+      deEl.className = 'metric-val text-primary';
+      vEl.innerHTML = '<strong class="text-primary">Safe Operating Zone (' + de.toFixed(2) + 'x):</strong> Comfortably inside the safe corridor (' + sec.safeTxt + ') for <strong>' + sec.name + '</strong>. ' + (icr < 3 && intr > 0 ? 'Note: Interest Coverage (' + icr.toFixed(1) + 'x) is below 3.0x—verify earnings stability.' : 'Interest Coverage (' + (intr > 0 ? icr.toFixed(1) + 'x' : 'Debt-Free') + ') supports this leverage.');
+    } else if (de <= sec.redFlag) {
+      deEl.className = 'metric-val text-warning';
+      vEl.innerHTML = '<strong class="text-warning">Watchlist / Above Safe Cap (' + de.toFixed(2) + 'x):</strong> Exceeds typical safe cap (' + sec.safeMax.toFixed(2) + 'x) for <strong>' + sec.name + '</strong>. Check if temporary capex CWIP or Ind AS 116 leases explain the spike, and confirm Net D/E (' + nde.toFixed(2) + 'x) is trending down.';
+    } else {
+      deEl.className = 'metric-val text-error';
+      vEl.innerHTML = '<strong class="text-error">High Leverage Red Flag (' + de.toFixed(2) + 'x):</strong> Exceeds the ' + sec.redFlag.toFixed(2) + 'x stress threshold for <strong>' + sec.name + '</strong>. High vulnerability to rate hikes or demand downturns—scrutinize debt maturities and CFO/PAT.';
+    }
+  }
+
+  ['chk-sector','chk-debt','chk-cash','chk-eq','chk-ebit','chk-int'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateChecker);
+    document.getElementById(id).addEventListener('change', updateChecker);
+  });
+  updateChecker();
+
+  // Visual Corridor Chart (non-special sectors, max 2.5x scale)
+  const corridorEl = document.getElementById('corridor-list');
+  const MAX_CORRIDOR = 2.5;
+  corridorEl.innerHTML = SECTORS.filter(s => !s.special).map(s => {
+    const safePct = Math.min(100, (s.safeMax / MAX_CORRIDOR) * 100);
+    const idealLeft = (s.idealMin / MAX_CORRIDOR) * 100;
+    const idealWidth = Math.max(2, ((s.idealMax - s.idealMin) / MAX_CORRIDOR) * 100);
+    return `
+      <div class="corridor-row">
+        <div class="corridor-name">${s.name}</div>
+        <div class="corridor-track">
+          <div class="corridor-safe" style="left:0;width:${safePct}%;"></div>
+          <div class="corridor-ideal" style="left:${idealLeft}%;width:${idealWidth}%;"></div>
+        </div>
+        <div class="corridor-val">&le; ${s.safeMax.toFixed(2)}x</div>
+      </div>
+    `;
+  }).join('');
+
+  // Master Table Filtering & Rendering
+  let activeCat = 'all';
+  let searchQ = '';
+
+  function renderTable() {
+    const q = searchQ.trim().toLowerCase();
+    const rows = SECTORS.filter(s => {
+      const catOk = activeCat === 'all' || s.cat === activeCat;
+      const qOk = !q || (s.name + ' ' + s.sub + ' ' + s.indiaProfile + ' ' + s.rationale).toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+
+    const tbody = document.getElementById('de-tbody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:var(--space-6);color:var(--color-text-muted);">No matching industry sectors found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(s => `
+      <tr>
+        <td>
+          <div class="sec-name">${s.name}</div>
+          <div class="sec-sub">${s.sub}</div>
+        </td>
+        <td><span class="de-pill ${s.special ? 'de-spec' : 'de-ideal'}">${s.idealTxt}</span></td>
+        <td><span class="de-pill ${s.special ? 'de-spec' : 'de-safe'}">${s.safeTxt}</span></td>
+        <td><span class="de-pill de-flag">${s.flagTxt}</span></td>
+        <td style="color:var(--color-text-muted);min-width:200px;">${s.indiaProfile}</td>
+        <td style="color:var(--color-text-muted);min-width:260px;">${s.rationale}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.querySelectorAll('#sec-pills .inst-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sec-pills .inst-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      renderTable();
+    });
+  });
+
+  document.getElementById('sec-search').addEventListener('input', e => {
+    searchQ = e.target.value;
+    renderTable();
+  });
+
+  renderTable();
+})();
+</script>
+<div id="site-footer"></div>
+<script src="../shared-nav.js"></script>
+</body>
+</html>

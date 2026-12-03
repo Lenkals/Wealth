@@ -1,0 +1,103 @@
+<!-- =========================================================
+     THRIVEL WEALTH — SHARED TOP BANNER & HEADER PARTIAL
+     Edit this single file to update the banner or top header
+     across EVERY page on the site.
+     Use {{ROOT}} before relative URLs (auto-resolved by shared-nav.js).
+========================================================= -->
+<div class="site-banner" id="site-banner" role="region" aria-label="Site announcement">
+  <div class="site-banner-inner">
+    <span class="site-banner-badge">New</span>
+    <span class="site-banner-text">
+      Explore our new <strong>Fundamental Analysis Hub</strong> — 25+ Financial Ratios &amp; 16-Sector Safe D/E Benchmarks.
+    </span>
+    <a href="{{ROOT}}fundamentals/debt-equity-benchmarks.html" class="site-banner-cta">Check Safe D/E →</a>
+  </div>
+  <button class="site-banner-close" id="site-banner-close" aria-label="Dismiss announcement" title="Dismiss banner">✕</button>
+</div>
+
+<nav class="top-nav" id="top-nav">
+  <div class="nav-inner">
+    <button class="nav-sidebar-btn" id="sidebar-toggle-btn" aria-label="Toggle left navigation sidebar" title="Toggle Left Menu">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M9 3v18"/>
+      </svg>
+    </button>
+
+    <a href="{{ROOT}}index.html" class="nav-brand">
+      <div class="nav-logo">TW</div>
+      <div>
+        <span class="nav-brand-name">Thrivel Wealth</span>
+        <span class="nav-brand-tag">Private Client Services</span>
+      </div>
+    </a>
+
+    <div class="nav-links" id="nav-links">
+      <a href="{{ROOT}}index.html" class="nav-link" data-nav-match="index.html">Home</a>
+
+      <div class="nav-dropdown" data-nav-group="fundamentals">
+        <button class="nav-link nav-dropdown-btn" type="button">
+          Fundamentals
+          <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
+        </button>
+        <div class="nav-dropdown-menu">
+          <a href="{{ROOT}}fundamentals/index.html"><span class="menu-icon">🏛️</span>Fundamental Analysis Hub</a>
+          <a href="{{ROOT}}fundamentals/financial-ratios.html"><span class="menu-icon">📐</span>Financial Ratios &amp; Concepts</a>
+          <a href="{{ROOT}}fundamentals/debt-equity-benchmarks.html"><span class="menu-icon">⚖️</span>Safe D/E Benchmarks</a>
+        </div>
+      </div>
+
+      <div class="nav-dropdown" data-nav-group="dashboards">
+        <button class="nav-link nav-dropdown-btn" type="button">
+          Markets
+          <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
+        </button>
+        <div class="nav-dropdown-menu">
+          <a href="{{ROOT}}dashboards/market-timings.html"><span class="menu-icon">🕐</span>Market Timings</a>
+          <a href="{{ROOT}}dashboards/trading-costs-dashboard.html"><span class="menu-icon">📊</span>Trading Costs</a>
+          <a href="{{ROOT}}dashboards/india-commodities-volume.html"><span class="menu-icon">🛢️</span>Commodities Volume</a>
+        </div>
+      </div>
+
+      <div class="nav-dropdown" data-nav-group="options">
+        <button class="nav-link nav-dropdown-btn" type="button">
+          Options
+          <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
+        </button>
+        <div class="nav-dropdown-menu">
+          <a href="{{ROOT}}options/option-greeks-sim.html"><span class="menu-icon">📈</span>Options &amp; Greeks</a>
+          <a href="{{ROOT}}options/option-move-sim.html"><span class="menu-icon">🎯</span>Option Move %</a>
+        </div>
+      </div>
+
+      <div class="nav-dropdown" data-nav-group="calculators">
+        <button class="nav-link nav-dropdown-btn" type="button">
+          Calculators
+          <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
+        </button>
+        <div class="nav-dropdown-menu">
+          <a href="{{ROOT}}calculators/retirement-calc.html"><span class="menu-icon">🏛️</span>Retirement Simulator</a>
+          <a href="{{ROOT}}calculators/liquid-return-calc.html"><span class="menu-icon">💧</span>Liquid Returns</a>
+          <a href="{{ROOT}}calculators/liquid-etf-parking-calc.html"><span class="menu-icon">🅿️</span>ETF Parking</a>
+          <a href="{{ROOT}}calculators/fno-tax-structure.html"><span class="menu-icon">⚡</span>F&amp;O Charges</a>
+          <div class="menu-divider"></div>
+          <a href="{{ROOT}}calculators/interest-calc.html"><span class="menu-icon">📐</span>Interest Calculator</a>
+          <a href="{{ROOT}}calculators/portfolio-tracker.html"><span class="menu-icon">💼</span>Portfolio Tracker</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="nav-clock-chip">
+        <span class="nav-clock-dot"></span>
+        <span id="nav-clock">--:-- IST</span>
+      </div>
+      <button class="nav-theme-btn" data-theme-toggle aria-label="Toggle theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="nav-mobile-btn" id="nav-mobile-btn" aria-label="Open menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>

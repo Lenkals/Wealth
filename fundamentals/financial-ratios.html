@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Ratios &amp; Concepts — Fundamental Analysis · Thrivel Wealth</title>
+  <meta name="description" content="Complete Fundamental Analysis guide to Financial Ratios & Concepts: Solvency, Liquidity, ROE/ROCE, DuPont Analysis, Valuation, Working Capital Efficiency, and Live Ratio Sandbox." />
+  <link rel="stylesheet" href="../shared.css" />
+  <script>!function(){var t=localStorage.getItem('tw-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}();</script>
+  <style>
+    .fa-subnav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-6);
+      padding: var(--space-2);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+    }
+    .fa-subnav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 9px 16px;
+      border-radius: var(--radius-lg);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      transition: all var(--transition);
+      text-decoration: none;
+    }
+    .fa-subnav-link:hover { color: var(--color-text); background: var(--color-surface-offset); }
+    .fa-subnav-link.active {
+      background: var(--color-primary);
+      color: var(--btn-primary-text, #07101f);
+      box-shadow: var(--shadow-sm);
+    }
+    .fa-subnav-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(0,0,0,0.18);
+      color: inherit;
+    }
+    .fa-subnav-link:not(.active) .fa-subnav-badge {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+    }
+
+    /* ── Sandbox Panel ── */
+    .sandbox-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-6);
+      margin-bottom: var(--space-10);
+      box-shadow: var(--shadow-sm);
+    }
+    .sandbox-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-5);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .preset-row {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--space-6);
+    }
+    @media(max-width: 960px) { .sandbox-grid { grid-template-columns: 1fr; } }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+    @media(max-width: 640px) { .inputs-grid { grid-template-columns: repeat(2, 1fr); } }
+    .mini-field label {
+      display: block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+      margin-bottom: 4px;
+    }
+    .mini-field input {
+      width: 100%;
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .mini-field input:focus { border-color: var(--color-primary); }
+
+    .computed-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+    @media(max-width: 560px) { .computed-grid { grid-template-columns: repeat(2, 1fr); } }
+    .comp-tile {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .comp-lbl {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+    }
+    .comp-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--text-base);
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .comp-note {
+      font-size: 0.62rem;
+      font-weight: 600;
+    }
+
+    /* ── Filter & Search Bar ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-6);
+    }
+    .cat-pills {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+      min-width: 240px;
+      flex: 0 1 300px;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 8px 14px 8px 34px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: var(--text-xs);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--color-primary); }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.8rem;
+      color: var(--color-text-faint);
+      pointer-events: none;
+    }
+
+    /* ── Ratios Grid ── */
+    .ratios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-10);
+    }
+    @media(max-width: 480px) { .ratios-grid { grid-template-columns: 1fr; } }
+    .ratio-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .ratio-card:hover {
+      border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+      transform: translateY(-2px);
+    }
+    .ratio-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .ratio-name {
+      font-family: 'Playfair Display', serif;
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--color-text);
+      line-height: 1.25;
+    }
+    .ratio-formula {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+      border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      line-height: 1.45;
+    }
+    .ratio-desc {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+    .ratio-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-divider);
+      margin-top: auto;
+    }
+    .ratio-bench-box {
+      background: var(--color-surface-offset);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+    }
+    .ratio-bench-lbl {
+      font-size: 0.56rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-faint);
+      margin-bottom: 2px;
+    }
+    .ratio-bench-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .ratio-nuance {
+      font-size: 0.7rem;
+      color: var(--color-text-muted);
+      background: var(--color-surface-offset);
+      border-left: 2px solid var(--color-primary);
+      padding: 6px 10px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      line-height: 1.5;
+    }
+    .ratio-nuance a { color: var(--color-primary); text-decoration: underline; font-weight: 600; }
+
+    /* ── DuPont Callout ── */
+    .dupont-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+    .dupont-eq {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: var(--space-3);
+      align-items: center;
+      margin-top: var(--space-4);
+    }
+    @media(max-width: 820px) {
+      .dupont-eq { grid-template-columns: 1fr; }
+      .dupont-op { text-align: center; }
+    }
+    .dupont-box {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      text-align: center;
+    }
+    .dupont-op {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+  </style>
+</head>
+<body>
+
+<div id="site-header"></div>
+<div id="site-sidebar"></div>
+
+<div class="page-wrapper">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="index.html">Fundamental Analysis</a>
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-current">Financial Ratios &amp; Concepts</span>
+  </nav>
+
+  <!-- Sub-page Navigation Tabs -->
+  <div class="fa-subnav" role="navigation" aria-label="Fundamental Analysis Sections">
+    <a href="index.html" class="fa-subnav-link">
+      <span>🏛️</span> Overview &amp; Frameworks
+    </a>
+    <a href="financial-ratios.html" class="fa-subnav-link active">
+      <span>📐</span> Financial Ratios &amp; Concepts
+      <span class="fa-subnav-badge">25+ Ratios</span>
+    </a>
+    <a href="debt-equity-benchmarks.html" class="fa-subnav-link">
+      <span>⚖️</span> Safe D/E Sector Benchmarks
+      <span class="fa-subnav-badge">16 Sectors</span>
+    </a>
+  </div>
+
+  <div class="page-hero">
+    <div class="page-hero-label">Sub-Page · Quantitative Analysis</div>
+    <h1 class="page-hero-title">Financial Ratios &amp; Core Concepts</h1>
+    <p class="page-hero-sub">
+      Master the 6 families of Fundamental Ratios — Solvency, Liquidity, Profitability, Valuation, Working Capital Efficiency, and Cash Quality — plus an interactive Live Ratio Sandbox.
+    </p>
+  </div>
+
+  <!-- Live Ratio Sandbox -->
+  <section class="sandbox-card" aria-label="Live Financial Ratio Calculator">
+    <div class="sandbox-head">
+      <div>
+        <div class="page-hero-label" style="margin-bottom:4px;">Interactive Workbench</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:var(--text-xl);color:var(--color-text);">Live Financial Ratio Sandbox (₹ Crore)</h2>
+      </div>
+      <div class="preset-row">
+        <button class="inst-btn active" data-preset="it">IT Giant</button>
+        <button class="inst-btn" data-preset="fmcg">Quality FMCG</button>
+        <button class="inst-btn" data-preset="steel">Capex Steel</button>
+        <button class="inst-btn" data-preset="risk">Leveraged Risk</button>
+      </div>
+    </div>
+
+    <div class="sandbox-grid">
+      <div class="inputs-grid">
+        <div class="mini-field"><label for="sb-rev">Revenue</label><input type="number" id="sb-rev" value="10000" /></div>
+        <div class="mini-field"><label for="sb-ebitda">EBITDA</label><input type="number" id="sb-ebitda" value="2600" /></div>
+        <div class="mini-field"><label for="sb-ebit">EBIT</label><input type="number" id="sb-ebit" value="2300" /></div>
+        <div class="mini-field"><label for="sb-int">Interest Expense</label><input type="number" id="sb-int" value="40" /></div>
+        <div class="mini-field"><label for="sb-pat">Net Profit (PAT)</label><input type="number" id="sb-pat" value="1800" /></div>
+        <div class="mini-field"><label for="sb-cfo">Operating Cash (CFO)</label><input type="number" id="sb-cfo" value="1950" /></div>
+        <div class="mini-field"><label for="sb-capex">Capex</label><input type="number" id="sb-capex" value="320" /></div>
+        <div class="mini-field"><label for="sb-debt">Total Debt (+Leases)</label><input type="number" id="sb-debt" value="450" /></div>
+        <div class="mini-field"><label for="sb-cash">Cash &amp; Liquid Inv.</label><input type="number" id="sb-cash" value="2400" /></div>
+        <div class="mini-field"><label for="sb-eq">Shareholders' Equity</label><input type="number" id="sb-eq" value="6500" /></div>
+        <div class="mini-field"><label for="sb-ca">Current Assets</label><input type="number" id="sb-ca" value="5200" /></div>
+        <div class="mini-field"><label for="sb-inv">Inventory</label><input type="number" id="sb-inv" value="100" /></div>
+        <div class="mini-field"><label for="sb-cl">Current Liabilities</label><input type="number" id="sb-cl" value="1800" /></div>
+        <div class="mini-field"><label for="sb-rec">Trade Receivables</label><input type="number" id="sb-rec" value="1650" /></div>
+        <div class="mini-field"><label for="sb-mcap">Market Cap</label><input type="number" id="sb-mcap" value="45000" /></div>
+        <div class="mini-field"><label for="sb-growth">EPS Growth (%)</label><input type="number" id="sb-growth" value="14" /></div>
+      </div>
+
+      <div>
+        <div class="computed-grid" id="sb-results"></div>
+        <div class="verdict-box" style="margin-top:var(--space-4);" id="sb-verdict"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DuPont Concept Spotlight -->
+  <section class="dupont-card">
+    <div class="page-hero-label" style="margin-bottom:4px;">Core Concept · Decomposing Return on Equity</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:var(--text-xl);color:var(--color-text);">3-Factor DuPont Framework: Why Not All High-ROE Companies Are Equal</h2>
+    <p class="text-muted" style="font-size:var(--text-xs);margin-top:6px;line-height:1.6;">
+      Two companies can both show 22% ROE—one via superior margins and asset efficiency, the other by piling on dangerous debt (Equity Multiplier). Always inspect which driver creates the ROE.
+    </p>
+    <div class="dupont-eq">
+      <div class="dupont-box">
+        <div class="rc-label">Return on Equity (ROE)</div>
+        <div class="mono text-primary" id="dp-roe" style="font-size:var(--text-xl);font-weight:700;">27.7%</div>
+        <div class="rc-sub">PAT / Equity</div>
+      </div>
+      <div class="dupont-op">=</div>
+      <div class="dupont-box">
+        <div class="rc-label">Net Profit Margin</div>
+        <div class="mono text-success" id="dp-npm" style="font-size:var(--text-lg);font-weight:700;">18.0%</div>
+        <div class="rc-sub">PAT / Revenue (Pricing Power)</div>
+      </div>
+      <div class="dupont-op">×</div>
+      <div class="dupont-box">
+        <div class="rc-label">Asset Turnover</div>
+        <div class="mono" id="dp-at" style="font-size:var(--text-lg);font-weight:700;color:var(--color-blue);">1.14x</div>
+        <div class="rc-sub">Revenue / Total Assets (Efficiency)</div>
+      </div>
+      <div class="dupont-op">×</div>
+      <div class="dupont-box">
+        <div class="rc-label">Equity Multiplier</div>
+        <div class="mono text-warning" id="dp-em" style="font-size:var(--text-lg);font-weight:700;">1.35x</div>
+        <div class="rc-sub">Total Assets / Equity (Leverage)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Search -->
+  <div class="filter-bar">
+    <div class="cat-pills" id="cat-pills">
+      <button class="inst-btn active" data-cat="all">All Ratios (25)</button>
+      <button class="inst-btn" data-cat="solvency">Solvency &amp; Leverage</button>
+      <button class="inst-btn" data-cat="liquidity">Liquidity</button>
+      <button class="inst-btn" data-cat="profitability">Profitability &amp; Returns</button>
+      <button class="inst-btn" data-cat="valuation">Valuation</button>
+      <button class="inst-btn" data-cat="efficiency">Efficiency &amp; Working Capital</button>
+      <button class="inst-btn" data-cat="cashflow">Cash Flow Quality</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="ratio-search" placeholder="Search ratio, formula, ROCE, D/E..." aria-label="Search ratios" />
+    </div>
+  </div>
+
+  <!-- Ratios Directory -->
+  <div class="ratios-grid" id="ratios-grid"></div>
+</div>
+
+<script>
+(function() {
+  const RATIOS = [
+    // Solvency & Leverage
+    {
+      cat: 'solvency', catLabel: 'Solvency', badgeClass: 'badge-warning',
+      name: 'Debt-to-Equity (D/E)',
+      formula: 'Total Debt (LT + ST + Lease Liabilities) / Shareholders\' Equity',
+      healthy: 'Sector-dependent (0–1.5x)',
+      redFlag: '> Sector cap / rising fast',
+      desc: 'Measures financial leverage—how much creditors fund the business relative to owners. Crucial for surviving interest-rate spikes and downcycles.',
+      nuance: 'Always evaluate D/E by industry! View exact sector norms on the dedicated <a href="debt-equity-benchmarks.html">Safe D/E Benchmarks page →</a>'
+    },
+    {
+      cat: 'solvency', catLabel: 'Solvency', badgeClass: 'badge-warning',
+      name: 'Net Debt / EBITDA',
+      formula: '(Total Debt − Cash & Liquid Investments) / Annual EBITDA',
+      healthy: '< 1.5x – 2.0x',
+      redFlag: '> 3.5x (non-utility)',
+      desc: 'Estimates how many years of operating cash earnings (before tax & capex) are required to pay off net debt completely.',
+      nuance: 'Superior to raw D/E for capital-intensive cyclicals (Steel, Telecom, Oil & Gas) because it ties debt directly to cash generation.'
+    },
+    {
+      cat: 'solvency', catLabel: 'Solvency', badgeClass: 'badge-warning',
+      name: 'Interest Coverage Ratio (ICR)',
+      formula: 'EBIT (Operating Profit) / Finance Cost (Interest Expense)',
+      healthy: '>= 3.0x (Ideal > 5x)',
+      redFlag: '< 1.5x (Distress risk)',
+      desc: 'Tests whether core operating profit comfortably pays annual interest bills. High D/E is far riskier when ICR drops below 2.0x.',
+      nuance: 'Check if interest is capitalized into CWIP on the Balance Sheet—capitalized interest hides true cash debt-service burden.'
+    },
+    {
+      cat: 'solvency', catLabel: 'Solvency', badgeClass: 'badge-warning',
+      name: 'Debt-to-Assets Ratio',
+      formula: 'Total Debt / Total Assets',
+      healthy: '< 0.40 (40%)',
+      redFlag: '> 0.65 (65%)',
+      desc: 'Proportion of total balance-sheet assets financed via interest-bearing debt rather than equity or trade credit.',
+      nuance: 'Useful when equity book value is distorted by large buybacks or past accumulated write-offs.'
+    },
+    {
+      cat: 'solvency', catLabel: 'Solvency', badgeClass: 'badge-warning',
+      name: 'Debt Service Coverage (DSCR)',
+      formula: 'Net Operating Income / (Principal Repayments + Interest)',
+      healthy: '>= 1.5x – 2.0x',
+      redFlag: '< 1.15x',
+      desc: 'Used by banks and infra lenders to verify cash flow covers both interest AND scheduled principal maturities.',
+      nuance: 'Critical for Power, Roads, Real Estate, and Project Finance companies with heavy annual repayment schedules.'
+    },
+
+    // Liquidity
+    {
+      cat: 'liquidity', catLabel: 'Liquidity', badgeClass: 'badge-primary',
+      name: 'Current Ratio',
+      formula: 'Current Assets / Current Liabilities',
+      healthy: '1.2x – 2.5x',
+      redFlag: '< 1.0x (Liquidity crunch)',
+      desc: 'Checks short-term solvency: can assets convertible within 12 months cover obligations due within 12 months?',
+      nuance: 'Exception: dominant FMCG/Retailers (e.g., HUL, DMart) can safely run < 1.0x thanks to negative working capital and fast inventory turns.'
+    },
+    {
+      cat: 'liquidity', catLabel: 'Liquidity', badgeClass: 'badge-primary',
+      name: 'Quick Ratio (Acid-Test)',
+      formula: '(Current Assets − Inventory − Prepaid Expenses) / Current Liabilities',
+      healthy: '>= 1.0x',
+      redFlag: '< 0.7x',
+      desc: 'Stricter short-term liquidity test that strips out Inventory, which may be slow-moving or obsolete in a downturn.',
+      nuance: 'Crucial for Capital Goods, Auto, Apparel, and Jewellery businesses carrying heavy seasonal stock.'
+    },
+    {
+      cat: 'liquidity', catLabel: 'Liquidity', badgeClass: 'badge-primary',
+      name: 'Cash Ratio',
+      formula: '(Cash & Cash Equivalents + Marketable Securities) / Current Liabilities',
+      healthy: '>= 0.3x – 0.5x',
+      redFlag: '< 0.1x with tight credit',
+      desc: 'Most conservative liquidity buffer—measures immediate cash on hand against near-term liabilities.',
+      nuance: 'Verify cash is unencumbered (not lien-marked fixed deposits held as bank guarantee margin).'
+    },
+
+    // Profitability & Returns
+    {
+      cat: 'profitability', catLabel: 'Profitability', badgeClass: 'badge-success',
+      name: 'Return on Capital Employed (ROCE)',
+      formula: 'EBIT / (Total Assets − Current Liabilities)  [or Debt + Equity]',
+      healthy: '>= 15% – 20%+ (Pre-Tax)',
+      redFlag: '< Cost of Debt (~9–11%)',
+      desc: 'Gold standard profitability metric across both debt-free and leveraged firms—measures pre-tax return on ALL capital deployed.',
+      nuance: 'Prefer ROCE over ROE when comparing companies with different D/E ratios, because leverage cannot artificially inflate ROCE.'
+    },
+    {
+      cat: 'profitability', catLabel: 'Profitability', badgeClass: 'badge-success',
+      name: 'Return on Equity (ROE)',
+      formula: 'Net Profit (PAT) / Average Shareholders\' Equity',
+      healthy: '>= 15% – 18%+',
+      redFlag: '< 10% or debt-inflated',
+      desc: 'Measures compounding efficiency on equity holders\' net worth. Over long horizons, stock returns tend to converge toward ROE (adjusted for payout).',
+      nuance: 'Decompose via DuPont (Margin × Turnover × Leverage) so you don\'t mistake high debt for business quality.'
+    },
+    {
+      cat: 'profitability', catLabel: 'Profitability', badgeClass: 'badge-success',
+      name: 'Return on Invested Capital (ROIC)',
+      formula: 'NOPAT [EBIT × (1 − Tax Rate)] / (Total Debt + Equity − Excess Cash)',
+      healthy: '> WACC (typically > 14%)',
+      redFlag: 'ROIC < WACC (Value erosion)',
+      desc: 'True core operating return on capital actively invested in operations, stripping out idle treasury cash.',
+      nuance: 'A cash-rich IT or FMCG firm with huge FDs looks artificially low on ROCE unless excess cash is excluded via ROIC.'
+    },
+    {
+      cat: 'profitability', catLabel: 'Profitability', badgeClass: 'badge-success',
+      name: 'Gross Profit Margin',
+      formula: '(Revenue − Cost of Goods Sold) / Revenue × 100',
+      healthy: 'Stable or expanding',
+      redFlag: 'Steady multi-year erosion',
+      desc: 'Purest indicator of pricing power and raw-material pass-through capability before corporate overheads.',
+      nuance: 'Commodity processors run 12–25% gross margins; branded FMCG/Pharma/Software run 55–80%.'
+    },
+    {
+      cat: 'profitability', catLabel: 'Profitability', badgeClass: 'badge-success',
+      name: 'EBITDA / Operating Margin',
+      formula: 'EBITDA / Revenue from Operations × 100',
+      healthy: '15% – 30%+ (Sector tied)',
+      redFlag: 'Volatile / falling vs peers',
+      desc: 'Operational cash margin before depreciation, interest, and tax. Shows scale benefits and cost discipline.',
+      nuance: 'Under Ind AS 116, rent expense shifts into D&A + Finance Cost, artificially lifting EBITDA for retail/telecom firms.'
+    },
+    {
+      cat: 'profitability', catLabel: 'Profitability', badgeClass: 'badge-success',
+      name: 'Net Profit Margin (PAT %)',
+      formula: 'Net Profit (PAT) / Revenue × 100',
+      healthy: '>= 8% – 15%+',
+      redFlag: '< 3% (Thin buffer)',
+      desc: 'Final rupee of profit retained per ₹100 of sales after all operating, interest, depreciation, and tax charges.',
+      nuance: 'Exclude exceptional items and Other Income when comparing multi-year PAT margin trends.'
+    },
+
+    // Valuation
+    {
+      cat: 'valuation', catLabel: 'Valuation', badgeClass: 'badge-primary',
+      name: 'Price-to-Earnings (P/E)',
+      formula: 'Share Price / Diluted EPS   [or Market Cap / PAT]',
+      healthy: 'Below 5Y median / peer',
+      redFlag: 'High P/E + slowing growth',
+      desc: 'Shows how many rupees investors pay per ₹1 of annual net earnings. Anchored to growth rate and ROCE sustainability.',
+      nuance: 'Warning: For cyclicals (Metals, Cement), P/E looks deceptively LOW at peak cycle earnings and HIGH at trough earnings!'
+    },
+    {
+      cat: 'valuation', catLabel: 'Valuation', badgeClass: 'badge-primary',
+      name: 'PEG Ratio',
+      formula: 'P/E Ratio / Expected Annual EPS Growth Rate (%)',
+      healthy: '<= 1.0x – 1.5x',
+      redFlag: '> 2.5x without moat',
+      desc: 'Adjusts P/E for growth. A 30x P/E growing earnings at 25% (PEG 1.2) is often cheaper than a 15x P/E growing at 5% (PEG 3.0).',
+      nuance: 'Only valid for steady compounders with sustainable multi-year earnings visibility; unreliable for turnaround spikes.'
+    },
+    {
+      cat: 'valuation', catLabel: 'Valuation', badgeClass: 'badge-primary',
+      name: 'EV / EBITDA',
+      formula: '(Market Cap + Total Debt − Cash) / Annual EBITDA',
+      healthy: '8x – 15x (Sector specific)',
+      redFlag: '> 25x in low-growth capex',
+      desc: 'Capital-structure-neutral valuation multiple—includes debt burden and credits cash on hand, unlike P/E.',
+      nuance: 'Preferred metric for M&A, Telecom, Steel, Cement, Hospitals, and Hotels where debt and depreciation distort PAT.'
+    },
+    {
+      cat: 'valuation', catLabel: 'Valuation', badgeClass: 'badge-primary',
+      name: 'Price-to-Book (P/B)',
+      formula: 'Market Cap / Shareholders\' Equity (Net Worth)',
+      healthy: 'Tied to ROE (>1x if ROE>CoE)',
+      redFlag: 'High P/B + low ROE (<10%)',
+      desc: 'Compares market valuation against accounting net asset value. Essential primary anchor for Banks & NBFCs.',
+      nuance: 'For Banks/NBFCs, pair P/B with RoA/RoE and Net NPA—a bank trading at 0.7x P/B may simply be pricing hidden bad loans.'
+    },
+    {
+      cat: 'valuation', catLabel: 'Valuation', badgeClass: 'badge-primary',
+      name: 'Free Cash Flow (FCF) Yield',
+      formula: '(CFO − Capex) / Market Cap × 100',
+      healthy: '>= 3% – 6%+',
+      redFlag: 'Persistently negative',
+      desc: 'Actual distributable cash return relative to equity market value—cuts through accounting depreciation assumptions.',
+      nuance: 'Growth companies reinvesting aggressively at 25%+ ROIC may temporarily show low FCF yield; distinguish growth vs maintenance capex.'
+    },
+    {
+      cat: 'valuation', catLabel: 'Valuation', badgeClass: 'badge-primary',
+      name: 'Earnings Yield vs G-Sec',
+      formula: '(Diluted EPS / Share Price) × 100   [= 1 / P/E]',
+      healthy: 'Spread over 10Y Bond',
+      redFlag: 'Far below risk-free yield',
+      desc: 'Inverts P/E into an annualized percentage yield so equity valuation can be compared directly against India 10-Year G-Sec (~6.8–7.2%).',
+      nuance: 'Equities merit lower initial yield than bonds only when earnings compound steadily above inflation.'
+    },
+
+    // Efficiency & Working Capital
+    {
+      cat: 'efficiency', catLabel: 'Efficiency', badgeClass: 'badge-neutral',
+      name: 'Debtor Days (DSO)',
+      formula: '(Trade Receivables / Annual Revenue) × 365',
+      healthy: 'Stable or falling vs peers',
+      redFlag: '> 90–120 days & rising',
+      desc: 'Average days taken to collect cash from customers after recording a sale.',
+      nuance: 'Sharp spikes in Debtor Days alongside rising margins are a classic sign of aggressive revenue recognition or stressed buyers.'
+    },
+    {
+      cat: 'efficiency', catLabel: 'Efficiency', badgeClass: 'badge-neutral',
+      name: 'Inventory Days (DIO)',
+      formula: '(Average Inventory / COGS or Revenue) × 365',
+      healthy: 'Fast turns / stable',
+      redFlag: 'Rising faster than sales',
+      desc: 'How many days stock sits in warehouses before sale. Lower days tie up less working capital and reduce obsolescence risk.',
+      nuance: 'Compare within identical sub-sectors (e.g., QSR/Dairy ~10 days vs Jewellery/Specialty Chemicals ~70–110 days).'
+    },
+    {
+      cat: 'efficiency', catLabel: 'Efficiency', badgeClass: 'badge-neutral',
+      name: 'Cash Conversion Cycle (CCC)',
+      formula: 'Debtor Days + Inventory Days − Payable Days',
+      healthy: 'Low or Negative (< 45d)',
+      redFlag: '> 120–150 days & widening',
+      desc: 'Net days cash remains locked in working capital before customer collections return to the bank.',
+      nuance: 'Negative CCC (like FMCG/Paints/QSR) acts like interest-free supplier float—allowing rapid growth with zero debt!'
+    },
+    {
+      cat: 'efficiency', catLabel: 'Efficiency', badgeClass: 'badge-neutral',
+      name: 'Fixed Asset Turnover',
+      formula: 'Annual Revenue / Net Fixed Assets (PP&E)',
+      healthy: '>= 1.5x – 3.0x+',
+      redFlag: 'Falling post-capex',
+      desc: 'Measures how many rupees of revenue each ₹1 of plant and machinery generates. Drives ROCE alongside margins.',
+      nuance: 'Watch CWIP conversion—when a new factory goes live, Asset Turnover dips initially before ramping capacity utilization.'
+    },
+
+    // Cash Flow Quality
+    {
+      cat: 'cashflow', catLabel: 'Cash Quality', badgeClass: 'badge-success',
+      name: 'CFO / PAT Ratio',
+      formula: 'Cash Flow from Operations (CFO) / Net Profit (PAT)',
+      healthy: '>= 0.80x – 1.20x (3–5Y)',
+      redFlag: '< 0.50x persistently',
+      desc: 'Single best anti-fraud check on accounting quality: verifies paper profits actually enter the company\'s bank account.',
+      nuance: 'Measure cumulatively over 3–5 years to smooth single-year tax refunds or year-end working capital timing shifts.'
+    },
+    {
+      cat: 'cashflow', catLabel: 'Cash Quality', badgeClass: 'badge-success',
+      name: 'Capex Intensity (Capex / CFO)',
+      formula: 'Capital Expenditure / Cash Flow from Operations × 100',
+      healthy: '< 40% – 60% (Self-funded)',
+      redFlag: '> 100% funded via debt',
+      desc: 'Shows how much operating cash must be plowed back into fixed assets just to sustain or grow the business.',
+      nuance: 'Asset-light compounders keep Capex/CFO below 25%, freeing huge cash for dividends, buybacks, and debt elimination.'
+    }
+  ];
+
+  const PRESETS = {
+    it:   { rev:10000, ebitda:2600, ebit:2300, int:40,  pat:1800, cfo:1950, capex:320,  debt:450,  cash:2400, eq:6500, ca:5200, inv:100,  cl:1800, rec:1650, mcap:45000, growth:14 },
+    fmcg: { rev:12000, ebitda:2880, ebit:2650, int:25,  pat:2020, cfo:2150, capex:280,  debt:180,  cash:1500, eq:5200, ca:3100, inv:750,  cl:3400, rec:550,  mcap:68000, growth:13 },
+    steel:{ rev:25000, ebitda:4500, ebit:3100, int:850, pat:1650, cfo:3200, capex:2400, debt:9200, cash:1400, eq:12500,ca:8500, inv:4200, cl:6800, rec:2400, mcap:22000, growth:11 },
+    risk: { rev:4000,  ebitda:480,  ebit:260,  int:310, pat:-40,  cfo:110,  capex:380,  debt:3800, cash:90,   eq:1400, ca:2100, inv:950,  cl:2350, rec:1050, mcap:2200,  growth:5 }
+  };
+
+  const fields = ['rev','ebitda','ebit','int','pat','cfo','capex','debt','cash','eq','ca','inv','cl','rec','mcap','growth'];
+
+  function loadPreset(key) {
+    const p = PRESETS[key];
+    fields.forEach(f => { document.getElementById('sb-' + f).value = p[f]; });
+    updateSandbox();
+  }
+
+  function updateSandbox() {
+    const g = id => parseFloat(document.getElementById('sb-' + id).value) || 0;
+    const rev = g('rev'), ebitda = g('ebitda'), ebit = g('ebit'), intr = g('int'), pat = g('pat'),
+          cfo = g('cfo'), capex = g('capex'), debt = g('debt'), cash = g('cash'), eq = g('eq'),
+          ca = g('ca'), inv = g('inv'), cl = g('cl'), rec = g('rec'), mcap = g('mcap'), growth = g('growth');
+
+    const de = eq > 0 ? debt / eq : 0;
+    const netDebt = debt - cash;
+    const netDe = eq > 0 ? netDebt / eq : 0;
+    const ndEbitda = ebitda > 0 ? netDebt / ebitda : 0;
+    const icr = intr > 0 ? ebit / intr : 99;
+    const cr = cl > 0 ? ca / cl : 0;
+    const qr = cl > 0 ? (ca - inv) / cl : 0;
+    const roe = eq > 0 ? (pat / eq) * 100 : 0;
+    const capEmp = debt + eq;
+    const roce = capEmp > 0 ? (ebit / capEmp) * 100 : 0;
+    const npm = rev > 0 ? (pat / rev) * 100 : 0;
+    const opm = rev > 0 ? (ebitda / rev) * 100 : 0;
+    const pe = pat > 0 ? mcap / pat : null;
+    const peg = (pe && growth > 0) ? pe / growth : null;
+    const ev = mcap + netDebt;
+    const evEbitda = ebitda > 0 ? ev / ebitda : null;
+    const fcf = cfo - capex;
+    const fcfYield = mcap > 0 ? (fcf / mcap) * 100 : 0;
+    const cfoPat = pat > 0 ? cfo / pat : null;
+    const dso = rev > 0 ? (rec / rev) * 365 : 0;
+
+    // DuPont update
+    const totalAssets = capEmp + cl;
+    const assetTurn = totalAssets > 0 ? rev / totalAssets : 0;
+    const eqMult = eq > 0 ? totalAssets / eq : 0;
+    document.getElementById('dp-roe').textContent = roe.toFixed(1) + '%';
+    document.getElementById('dp-npm').textContent = npm.toFixed(1) + '%';
+    document.getElementById('dp-at').textContent = assetTurn.toFixed(2) + 'x';
+    document.getElementById('dp-em').textContent = eqMult.toFixed(2) + 'x';
+
+    const tiles = [
+      { lbl:'Debt / Equity', val: de.toFixed(2) + 'x', note: de <= 0.5 ? 'Low Leverage' : de <= 1.2 ? 'Moderate' : 'High Leverage', cls: de <= 0.5 ? 'text-success' : de <= 1.2 ? 'text-warning' : 'text-error' },
+      { lbl:'Net Debt / Equity', val: netDe.toFixed(2) + 'x', note: netDebt <= 0 ? 'Net Cash' : 'Net Leveraged', cls: netDebt <= 0 ? 'text-success' : 'text-muted' },
+      { lbl:'Interest Coverage', val: intr > 0 ? icr.toFixed(1) + 'x' : 'Debt Free', note: icr >= 3 ? 'Safe >=3x' : 'Tight <3x', cls: icr >= 3 ? 'text-success' : 'text-error' },
+      { lbl:'Net Debt / EBITDA', val: ndEbitda.toFixed(2) + 'x', note: ndEbitda <= 2 ? 'Comfortable' : 'Elevated', cls: ndEbitda <= 2 ? 'text-success' : 'text-warning' },
+      { lbl:'Current Ratio', val: cr.toFixed(2) + 'x', note: cr >= 1.2 ? 'Healthy' : 'Watch WC', cls: cr >= 1.2 ? 'text-success' : 'text-warning' },
+      { lbl:'Quick Ratio', val: qr.toFixed(2) + 'x', note: qr >= 1.0 ? 'Liquid >=1x' : 'Inventory Heavy', cls: qr >= 1.0 ? 'text-success' : 'text-warning' },
+      { lbl:'ROE', val: roe.toFixed(1) + '%', note: roe >= 15 ? 'Strong >=15%' : 'Sub-hurdle', cls: roe >= 15 ? 'text-success' : 'text-warning' },
+      { lbl:'ROCE (Pre-Tax)', val: roce.toFixed(1) + '%', note: roce >= 15 ? 'Value Accretive' : 'Below CoC', cls: roce >= 15 ? 'text-success' : 'text-error' },
+      { lbl:'EBITDA Margin', val: opm.toFixed(1) + '%', note: 'PAT Margin ' + npm.toFixed(1) + '%', cls: opm >= 15 ? 'text-success' : 'text-muted' },
+      { lbl:'P/E Ratio', val: pe ? pe.toFixed(1) + 'x' : 'N/M', note: peg ? 'PEG ' + peg.toFixed(2) + 'x' : 'Negative PAT', cls: pe && pe <= 28 ? 'text-primary' : 'text-warning' },
+      { lbl:'EV / EBITDA', val: evEbitda ? evEbitda.toFixed(1) + 'x' : 'N/M', note: 'EV ₹' + Math.round(ev).toLocaleString('en-IN') + 'Cr', cls: 'text-primary' },
+      { lbl:'CFO / PAT & FCF', val: cfoPat !== null ? cfoPat.toFixed(2) + 'x' : 'N/M', note: 'FCF ₹' + Math.round(fcf) + 'Cr (' + fcfYield.toFixed(1) + '%)', cls: cfoPat && cfoPat >= 0.8 && fcf > 0 ? 'text-success' : 'text-error' }
+    ];
+
+    document.getElementById('sb-results').innerHTML = tiles.map(t => `
+      <div class="comp-tile">
+        <div class="comp-lbl">${t.lbl}</div>
+        <div class="comp-val ${t.cls}">${t.val}</div>
+        <div class="comp-note ${t.cls}">${t.note}</div>
+      </div>
+    `).join('');
+
+    const vEl = document.getElementById('sb-verdict');
+    if (pat <= 0 || icr < 1.5) {
+      vEl.innerHTML = '<strong>Balance Sheet Stress Signal:</strong> Interest Coverage (' + icr.toFixed(1) + 'x) or profitability is strained against Debt/Equity of <strong>' + de.toFixed(2) + 'x</strong>. Debtor days: ' + Math.round(dso) + 'd.';
+    } else if (roce >= 15 && de <= 0.6 && (cfoPat === null || cfoPat >= 0.8)) {
+      vEl.innerHTML = '<strong>High-Quality Compounder Profile:</strong> ROCE of <strong>' + roce.toFixed(1) + '%</strong> with conservative D/E (<strong>' + de.toFixed(2) + 'x</strong>) and strong cash conversion (' + (cfoPat ? cfoPat.toFixed(2) + 'x' : 'N/A') + '). Debtor days: ' + Math.round(dso) + 'd.';
+    } else {
+      vEl.innerHTML = '<strong>Capital-Intensive / Moderate Profile:</strong> Verify D/E (<strong>' + de.toFixed(2) + 'x</strong>) against its <a href="debt-equity-benchmarks.html" style="color:var(--color-primary);text-decoration:underline;">industry safe benchmark</a> and ensure FCF (₹' + Math.round(fcf) + ' Cr) funds capex sustainably.';
+    }
+  }
+
+  document.querySelectorAll('.preset-row .inst-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-row .inst-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadPreset(btn.dataset.preset);
+    });
+  });
+  fields.forEach(f => document.getElementById('sb-' + f).addEventListener('input', updateSandbox));
+  updateSandbox();
+
+  // Ratio Cards Rendering & Filtering
+  let activeCat = 'all';
+  let searchQ = '';
+
+  function renderRatios() {
+    const q = searchQ.trim().toLowerCase();
+    const list = RATIOS.filter(r => {
+      const catOk = activeCat === 'all' || r.cat === activeCat;
+      const qOk = !q || (r.name + ' ' + r.formula + ' ' + r.desc + ' ' + r.nuance + ' ' + r.catLabel).toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+
+    const grid = document.getElementById('ratios-grid');
+    if (!list.length) {
+      grid.innerHTML = '<div class="surface-card-padded" style="grid-column:1/-1;text-align:center;color:var(--color-text-muted);">No matching ratios found. Try clearing your search filter.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(r => `
+      <article class="ratio-card">
+        <div class="ratio-top">
+          <h3 class="ratio-name">${r.name}</h3>
+          <span class="badge ${r.badgeClass}">${r.catLabel}</span>
+        </div>
+        <div class="ratio-formula">${r.formula}</div>
+        <p class="ratio-desc">${r.desc}</p>
+        <div class="ratio-nuance">${r.nuance}</div>
+        <div class="ratio-meta">
+          <div class="ratio-bench-box">
+            <div class="ratio-bench-lbl">Healthy Benchmark</div>
+            <div class="ratio-bench-val text-success">${r.healthy}</div>
+          </div>
+          <div class="ratio-bench-box">
+            <div class="ratio-bench-lbl">Caution / Red Flag</div>
+            <div class="ratio-bench-val text-error">${r.redFlag}</div>
+          </div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  document.querySelectorAll('#cat-pills .inst-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cat-pills .inst-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      renderRatios();
+    });
+  });
+
+  document.getElementById('ratio-search').addEventListener('input', e => {
+    searchQ = e.target.value;
+    renderRatios();
+  });
+
+  renderRatios();
+})();
+</script>
+<div id="site-footer"></div>
+<script src="../shared-nav.js"></script>
+</body>
+</html>
