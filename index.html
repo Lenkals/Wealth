@@ -14,7 +14,7 @@
       background: var(--hero-gradient);
       border-bottom: 1px solid var(--color-border);
       overflow: hidden;
-      padding: var(--space-16) var(--space-8) var(--space-12);
+      padding: var(--space-12) 0 var(--space-10);
     }
     .index-hero::before {
       content: '';
@@ -37,8 +37,10 @@
     .hero-inner {
       position: relative;
       z-index: 1;
-      max-width: 1320px;
+      width: 100%;
+      max-width: var(--container-max);
       margin: 0 auto;
+      padding: 0 var(--container-pad-x);
     }
     .hero-eyebrow {
       display: inline-flex;
@@ -329,11 +331,11 @@
       <div class="section-eyebrow">Platform</div>
       <h2 class="section-heading">Financial Tools</h2>
     </div>
-    <span class="badge badge-neutral" id="tools-count-badge">15 Tools</span>
+    <span class="badge badge-neutral" id="tools-count-badge">16 Tools</span>
   </div>
 
   <div class="index-tabs" id="index-tabs" role="tablist" aria-label="Tool Categories">
-    <button class="index-tab active" data-filter="all">All Tools (15)</button>
+    <button class="index-tab active" data-filter="all">All Tools (16)</button>
     <button class="index-tab" data-filter="fundamental">🏛️ Fundamental Analysis</button>
     <button class="index-tab" data-filter="markets">📊 Markets &amp; Analysis</button>
     <button class="index-tab" data-filter="options">📈 Options &amp; Derivatives</button>
@@ -525,6 +527,18 @@
         <div class="tool-card-arrow">Open Calculator <span>→</span></div>
       </a>
 
+      <a href="calculators/interest-visualizer.html" class="tool-card" style="--card-accent:#c9a84c;">
+        <div class="tool-card-top">
+          <div class="tool-card-icon">📉</div>
+          <span class="tool-card-tag">Graphs · PV</span>
+        </div>
+        <div>
+          <div class="tool-card-title">Interest &amp; Discounted Value Visualizer</div>
+          <div class="tool-card-sub">Interactive Simple vs. Compound Interest growth graph, Future-to-Today Discounted Value (PV) curve, and live Time Value of Money formulas.</div>
+        </div>
+        <div class="tool-card-arrow">Open Visualizer <span>→</span></div>
+      </a>
+
       <a href="calculators/portfolio-tracker.html" class="tool-card" style="--card-accent:#f87171;">
         <div class="tool-card-top">
           <div class="tool-card-icon">💼</div>
@@ -578,7 +592,7 @@ setInterval(updateClocks,1000);
   const tabs = document.querySelectorAll('#index-tabs .index-tab');
   const categories = document.querySelectorAll('.tool-category[data-category]');
   const badge = document.getElementById('tools-count-badge');
-  const counts = { all: '15 Tools', fundamental: '3 Modules', markets: '3 Tools', options: '2 Tools', calculators: '7 Tools' };
+  const counts = { all: '16 Tools', fundamental: '3 Modules', markets: '3 Tools', options: '2 Tools', calculators: '8 Tools' };
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       tabs.forEach(t => t.classList.remove('active'));

@@ -139,7 +139,7 @@
 
 /* ===== LEGEND ===== */
 .legend-section { margin-top: var(--space-8); }
-.legend-title    { font-size: var(--text-lg); font-weight: 700; color: var(--color-text); margin-bottom: var(--space-1); letter-spacing: -0.02em; }
+.legend-title    { font-family: 'Playfair Display', serif; font-size: var(--text-xl); font-weight: 700; color: var(--color-text); margin-bottom: var(--space-1); letter-spacing: -0.02em; }
 .legend-subtitle { font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-5); }
 .legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
 @media (max-width: 768px) { .legend-grid { grid-template-columns: 1fr; } }
@@ -170,6 +170,18 @@
 <div id="site-header"></div>
 <div id="site-sidebar"></div>
 <div class="app-wrapper">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-current">Trading Costs &amp; Tax Dashboard</span>
+  </nav>
+
+  <div class="page-hero">
+    <div class="page-hero-label">Markets &amp; Analysis · FY 2026-27</div>
+    <h1 class="page-hero-title">Trading Costs &amp; Tax Dashboard</h1>
+    <p class="page-hero-sub">Compare transaction friction, STT, brokerage, GST, and income tax treatment across all Indian asset classes.</p>
+  </div>
 
   <!-- CONTROLS PANEL -->
   <section class="controls-panel" aria-label="Input controls">

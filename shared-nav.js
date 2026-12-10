@@ -17,6 +17,9 @@
     || rootEl.getAttribute('data-theme')
     || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   rootEl.setAttribute('data-theme', theme);
+  if (document.body && sessionStorage.getItem('tw-banner-dismissed') === '1') {
+    document.body.classList.add('banner-dismissed');
+  }
 
   /* ── Determine path prefix to site root from script src ── */
   function detectRoot() {
@@ -83,12 +86,14 @@
     // 1. Banner visibility
     const banner = document.getElementById('site-banner');
     const bannerClose = document.getElementById('site-banner-close');
-    if (banner && sessionStorage.getItem('tw-banner-dismissed') !== '1') {
-      document.body.classList.add('has-banner');
+    if (!banner || sessionStorage.getItem('tw-banner-dismissed') === '1') {
+      document.body.classList.add('banner-dismissed');
+    } else {
+      document.body.classList.remove('banner-dismissed');
     }
     if (bannerClose) {
       bannerClose.addEventListener('click', () => {
-        document.body.classList.remove('has-banner');
+        document.body.classList.add('banner-dismissed');
         sessionStorage.setItem('tw-banner-dismissed', '1');
       });
     }

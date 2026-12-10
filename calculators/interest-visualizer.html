@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interest &amp; Discounted Value Visualizer — Thrivel Wealth</title>
+  <meta name="description" content="Interactive graphs for Simple Interest vs Compound Interest growth and Discounted Present Value (what future money is worth today), plus complete Time Value of Money formulas." />
+  <link rel="stylesheet" href="../shared.css" />
+  <script>!function(){var t=localStorage.getItem('tw-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}();</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    /* ── Section Layout ── */
+    .tv-section {
+      margin-bottom: var(--space-10);
+    }
+    .tv-section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-5);
+    }
+    .tv-eyebrow {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--color-primary);
+      margin-bottom: 4px;
+    }
+    .tv-title {
+      font-family: 'Playfair Display', serif;
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Workbench Grid: Controls Left + Graph Right ── */
+    .wb-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: var(--space-5);
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .wb-grid { grid-template-columns: 1fr; }
+    }
+
+    .ctrl-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5) var(--space-6);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .ctrl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .ctrl-lbl {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-text-muted);
+    }
+    .ctrl-num-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 4px 8px;
+      transition: border-color var(--transition);
+    }
+    .ctrl-num-wrap:focus-within {
+      border-color: var(--color-primary);
+    }
+    .ctrl-prefix, .ctrl-suffix {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+    .ctrl-num {
+      width: 92px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--color-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      text-align: right;
+    }
+    .ctrl-num.sm { width: 56px; }
+    .range-hint {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.62rem;
+      color: var(--color-text-faint);
+    }
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .preset-chip {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      border-radius: var(--radius-full);
+      padding: 3px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .preset-chip:hover,
+    .preset-chip.active {
+      background: var(--color-primary-highlight);
+      color: var(--color-primary);
+      border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    }
+
+    /* ── Graph & KPI Panel ── */
+    .graph-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5) var(--space-6);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      min-width: 0;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+    @media (max-width: 640px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-tile {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-4);
+    }
+    .kpi-lbl {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-text-faint);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 0.66rem;
+      color: var(--color-text-muted);
+      margin-top: 3px;
+    }
+    .chart-box {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+    @media (max-width: 640px) {
+      .chart-box { height: 250px; }
+    }
+
+    /* ── Schedule Toggle Table ── */
+    .sched-details {
+      margin-top: var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .sched-summary {
+      padding: var(--space-3) var(--space-5);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--color-surface-offset);
+      user-select: none;
+    }
+    .sched-table-wrap {
+      overflow-x: auto;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-xs);
+      min-width: 600px;
+    }
+    .sched-table th {
+      position: sticky;
+      top: 0;
+      background: var(--color-surface-2);
+      padding: var(--space-2) var(--space-4);
+      text-align: right;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .sched-table th:first-child { text-align: left; }
+    .sched-table td {
+      padding: var(--space-2) var(--space-4);
+      text-align: right;
+      border-bottom: 1px solid var(--color-divider);
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--color-text);
+    }
+    .sched-table td:first-child { text-align: left; font-weight: 600; color: var(--color-text-muted); }
+    .sched-table tr:hover td { background: var(--color-primary-dim); }
+
+    /* ── Bottom Formulas Section ── */
+    .formulas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: var(--space-4);
+    }
+    @media (max-width: 480px) {
+      .formulas-grid { grid-template-columns: 1fr; }
+    }
+    .formula-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      box-shadow: var(--shadow-sm);
+    }
+    .formula-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .formula-name {
+      font-family: 'Playfair Display', serif;
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .formula-math {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      background: var(--color-primary-dim);
+      border: 1px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-4);
+      line-height: 1.65;
+    }
+    .formula-vars {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+    .formula-vars strong { color: var(--color-text); }
+    .formula-live {
+      margin-top: auto;
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-divider);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+    }
+    .formula-live span { color: var(--color-success); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<div id="site-header"></div>
+<div id="site-sidebar"></div>
+
+<div class="app-wrapper">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-current">Interest &amp; Discounted Value Visualizer</span>
+  </nav>
+
+  <div class="page-hero">
+    <div class="page-hero-label">Calculators · Time Value of Money</div>
+    <h1 class="page-hero-title">Interest Growth &amp; Discounted Value Visualizer</h1>
+    <p class="page-hero-sub">
+      Compare Simple Interest vs. Compound Interest growth over time, and visualize Discounted Present Value — what future money (like ₹100) is worth in today's terms.
+    </p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 1: SIMPLE VS COMPOUND INTEREST GRAPH
+  ═══════════════════════════════════════════════════ -->
+  <section class="tv-section" aria-label="Simple vs Compound Interest Graph">
+    <div class="tv-section-head">
+      <div>
+        <div class="tv-eyebrow">Part 01 · Future Value Growth</div>
+        <h2 class="tv-title">Simple Interest vs. Compound Interest Growth</h2>
+      </div>
+      <span class="badge badge-success">Compounding Power</span>
+    </div>
+
+    <div class="wb-grid">
+      <div class="ctrl-panel">
+        <div class="ctrl-group">
+          <div class="ctrl-top">
+            <label class="ctrl-lbl" for="g-p-num">Principal Amount (P)</label>
+            <div class="ctrl-num-wrap">
+              <span class="ctrl-prefix">₹</span>
+              <input type="number" class="ctrl-num" id="g-p-num" value="100000" min="100" max="100000000" step="1000" />
+            </div>
+          </div>
+          <input type="range" id="g-p" min="1000" max="5000000" step="1000" value="100000" aria-label="Principal slider" />
+          <div class="range-hint"><span>₹1,000</span><span>₹50 L (or type any)</span></div>
+          <div class="preset-chips" id="g-p-presets">
+            <button type="button" class="preset-chip" data-p="100">₹100</button>
+            <button type="button" class="preset-chip" data-p="10000">₹10K</button>
+            <button type="button" class="preset-chip active" data-p="100000">₹1L</button>
+            <button type="button" class="preset-chip" data-p="1000000">₹10L</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-top">
+            <label class="ctrl-lbl" for="g-r-num">Annual Interest Rate (r)</label>
+            <div class="ctrl-num-wrap">
+              <input type="number" class="ctrl-num sm" id="g-r-num" value="10" min="0.5" max="40" step="0.25" />
+              <span class="ctrl-suffix">%</span>
+            </div>
+          </div>
+          <input type="range" id="g-r" min="1" max="30" step="0.25" value="10" aria-label="Interest rate slider" />
+          <div class="range-hint"><span>1%</span><span>30% p.a.</span></div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-top">
+            <label class="ctrl-lbl" for="g-t-num">Time Period (t)</label>
+            <div class="ctrl-num-wrap">
+              <input type="number" class="ctrl-num sm" id="g-t-num" value="15" min="1" max="50" step="1" />
+              <span class="ctrl-suffix">yrs</span>
+            </div>
+          </div>
+          <input type="range" id="g-t" min="1" max="40" step="1" value="15" aria-label="Time period slider" />
+          <div class="range-hint"><span>1 yr</span><span>40 yrs</span></div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="g-freq">Compounding Frequency (n)</label>
+          <select class="field-input" id="g-freq">
+            <option value="1" selected>Annually (1× / yr)</option>
+            <option value="2">Semi-Annually (2× / yr)</option>
+            <option value="4">Quarterly (4× / yr)</option>
+            <option value="12">Monthly (12× / yr)</option>
+            <option value="365">Daily (365× / yr)</option>
+            <option value="cont">Continuous (e^rt)</option>
+          </select>
+        </div>
+
+        <div class="verdict-box" id="g-insight">
+          At 10.0% over 15 years, Compound Interest creates 67% more total wealth than Simple Interest.
+        </div>
+      </div>
+
+      <div class="graph-panel">
+        <div class="kpi-strip">
+          <div class="kpi-tile">
+            <div class="kpi-lbl">Simple Interest Total</div>
+            <div class="kpi-val" id="kpi-si-total" style="color:var(--color-blue);">—</div>
+            <div class="kpi-sub" id="kpi-si-int">Interest: —</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-lbl">Compound Total</div>
+            <div class="kpi-val text-success" id="kpi-ci-total">—</div>
+            <div class="kpi-sub" id="kpi-ci-int">Interest: —</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-lbl">Compounding Bonus</div>
+            <div class="kpi-val text-primary" id="kpi-bonus">—</div>
+            <div class="kpi-sub" id="kpi-bonus-pct">Extra over SI</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-lbl">Effective Rate (EAR)</div>
+            <div class="kpi-val" id="kpi-ear">—</div>
+            <div class="kpi-sub" id="kpi-double">Doubles in —</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="growthChart" aria-label="Line chart comparing Simple Interest and Compound Interest over time" role="img"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <details class="sched-details">
+      <summary class="sched-summary">
+        <span>Year-by-Year Simple vs. Compound Schedule</span>
+        <span>Toggle Table ▾</span>
+      </summary>
+      <div class="sched-table-wrap">
+        <table class="sched-table">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Principal</th>
+              <th>Simple Interest Total</th>
+              <th>Compound Total</th>
+              <th>Compounding Extra</th>
+            </tr>
+          </thead>
+          <tbody id="growth-tbody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 2: DISCOUNTED PRESENT VALUE GRAPH
+  ═══════════════════════════════════════════════════ -->
+  <section class="tv-section" aria-label="Discounted Value Graph">
+    <div class="tv-section-head">
+      <div>
+        <div class="tv-eyebrow">Part 02 · Present Value &amp; Purchasing Power</div>
+        <h2 class="tv-title">Discounted Value Graph — What Future Money Is Worth Today</h2>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="sync-from-growth">Sync Rate &amp; Period from Above ↑</button>
+    </div>
+
+    <div class="wb-grid">
+      <div class="ctrl-panel">
+        <div class="ctrl-group">
+          <div class="ctrl-top">
+            <label class="ctrl-lbl" for="d-fv-num">Future Amount (FV)</label>
+            <div class="ctrl-num-wrap">
+              <span class="ctrl-prefix">₹</span>
+              <input type="number" class="ctrl-num" id="d-fv-num" value="100" min="1" max="100000000" step="10" />
+            </div>
+          </div>
+          <input type="range" id="d-fv" min="100" max="1000000" step="100" value="100" aria-label="Future amount slider" />
+          <div class="range-hint"><span>₹100</span><span>₹10 L (or type any)</span></div>
+          <div class="preset-chips" id="d-fv-presets">
+            <button type="button" class="preset-chip active" data-fv="100">₹100</button>
+            <button type="button" class="preset-chip" data-fv="1000">₹1,000</button>
+            <button type="button" class="preset-chip" data-fv="100000">₹1L</button>
+            <button type="button" class="preset-chip" data-fv="1000000">₹10L</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-top">
+            <label class="ctrl-lbl" for="d-r-num">Discount / Inflation Rate (r)</label>
+            <div class="ctrl-num-wrap">
+              <input type="number" class="ctrl-num sm" id="d-r-num" value="7" min="0.5" max="35" step="0.25" />
+              <span class="ctrl-suffix">%</span>
+            </div>
+          </div>
+          <input type="range" id="d-r" min="1" max="25" step="0.25" value="7" aria-label="Discount rate slider" />
+          <div class="range-hint"><span>1%</span><span>25% p.a.</span></div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-top">
+            <label class="ctrl-lbl" for="d-t-num">Future Time Horizon (t)</label>
+            <div class="ctrl-num-wrap">
+              <input type="number" class="ctrl-num sm" id="d-t-num" value="15" min="1" max="50" step="1" />
+              <span class="ctrl-suffix">yrs</span>
+            </div>
+          </div>
+          <input type="range" id="d-t" min="1" max="40" step="1" value="15" aria-label="Discount horizon slider" />
+          <div class="range-hint"><span>1 yr</span><span>40 yrs</span></div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="d-freq">Discounting Basis</label>
+          <select class="field-input" id="d-freq">
+            <option value="1" selected>Annual Discounting (1 / (1+r)^t)</option>
+            <option value="2">Semi-Annual (2× / yr)</option>
+            <option value="4">Quarterly (4× / yr)</option>
+            <option value="12">Monthly (12× / yr)</option>
+            <option value="cont">Continuous (e^(-rt))</option>
+          </select>
+        </div>
+
+        <div class="verdict-box" id="d-insight">
+          ₹100 received 15 years from now at a 7.0% discount/inflation rate is worth ₹36.24 in today's purchasing power.
+        </div>
+      </div>
+
+      <div class="graph-panel">
+        <div class="kpi-strip">
+          <div class="kpi-tile">
+            <div class="kpi-lbl">Worth Today (PV)</div>
+            <div class="kpi-val text-primary" id="kpi-pv">—</div>
+            <div class="kpi-sub" id="kpi-pv-of">Of ₹100 in Year 15</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-lbl">Value Eroded / Discount</div>
+            <div class="kpi-val text-error" id="kpi-eroded">—</div>
+            <div class="kpi-sub" id="kpi-eroded-pct">Purchasing power loss</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-lbl">Discount Factor</div>
+            <div class="kpi-val" id="kpi-df">—</div>
+            <div class="kpi-sub">PV multiplier per ₹1</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-lbl">Half-Life (50% Worth)</div>
+            <div class="kpi-val text-warning" id="kpi-half">—</div>
+            <div class="kpi-sub">Years to lose 50% value</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="discountChart" aria-label="Line chart showing Present Value today of future money over time" role="img"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <details class="sched-details">
+      <summary class="sched-summary">
+        <span>Year-by-Year Discounted Present Value Schedule</span>
+        <span>Toggle Table ▾</span>
+      </summary>
+      <div class="sched-table-wrap">
+        <table class="sched-table">
+          <thead>
+            <tr>
+              <th>Future Year</th>
+              <th>Nominal Future Value</th>
+              <th>Worth Today (PV)</th>
+              <th>Discount Factor</th>
+              <th>Purchasing Power Lost</th>
+            </tr>
+          </thead>
+          <tbody id="discount-tbody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 3: FORMULAS REFERENCE AT THE BOTTOM
+  ═══════════════════════════════════════════════════ -->
+  <section class="tv-section" aria-label="Formulas Reference">
+    <div class="tv-section-head">
+      <div>
+        <div class="tv-eyebrow">Reference · Mathematical Foundation</div>
+        <h2 class="tv-title">Simple, Compound &amp; Discounted Formulas</h2>
+      </div>
+      <span class="badge badge-primary">Live Plug-In Values</span>
+    </div>
+
+    <div class="formulas-grid">
+      <article class="formula-card">
+        <div class="formula-head">
+          <h3 class="formula-name">1. Simple Interest (SI)</h3>
+          <span class="badge badge-neutral">Linear Growth</span>
+        </div>
+        <div class="formula-math">
+          SI = P &times; r &times; t<br />
+          A = P &times; (1 + r &times; t)
+        </div>
+        <p class="formula-vars">
+          <strong>P</strong> = Principal, <strong>r</strong> = Annual Rate (decimal, e.g. 0.10 for 10%), <strong>t</strong> = Time in years, <strong>A</strong> = Total Amount. Interest is earned only on original principal.
+        </p>
+        <div class="formula-live" id="f-live-si">Live: —</div>
+      </article>
+
+      <article class="formula-card">
+        <div class="formula-head">
+          <h3 class="formula-name">2. Compound Interest (CI)</h3>
+          <span class="badge badge-success">Exponential</span>
+        </div>
+        <div class="formula-math">
+          A = P &times; (1 + r / n)<sup>(n &times; t)</sup><br />
+          CI = A &minus; P
+        </div>
+        <p class="formula-vars">
+          <strong>n</strong> = Compounding periods per year (1 = Annual, 4 = Quarterly, 12 = Monthly). Interest earns interest every period, creating an upward curve.
+        </p>
+        <div class="formula-live" id="f-live-ci">Live: —</div>
+      </article>
+
+      <article class="formula-card">
+        <div class="formula-head">
+          <h3 class="formula-name">3. Discounted Present Value (PV)</h3>
+          <span class="badge badge-warning">Time Decay</span>
+        </div>
+        <div class="formula-math">
+          PV = FV / (1 + r / n)<sup>(n &times; t)</sup><br />
+          Discount Factor = 1 / (1 + r / n)<sup>(n &times; t)</sup>
+        </div>
+        <p class="formula-vars">
+          <strong>FV</strong> = Future nominal cash (e.g. ₹100), <strong>r</strong> = Annual discount or inflation rate, <strong>t</strong> = Years in the future. Answers: <em>"What is ₹100 in Year t worth today?"</em>
+        </p>
+        <div class="formula-live" id="f-live-pv">Live: —</div>
+      </article>
+
+      <article class="formula-card">
+        <div class="formula-head">
+          <h3 class="formula-name">4. Continuous Compounding &amp; Discounting</h3>
+          <span class="badge badge-primary">Calculus Limit</span>
+        </div>
+        <div class="formula-math">
+          Future Value: A = P &times; e<sup>(r &times; t)</sup><br />
+          Present Value: PV = FV &times; e<sup>(&minus;r &times; t)</sup>
+        </div>
+        <p class="formula-vars">
+          As compounding frequency <strong>n &rarr; &infin;</strong>, discrete compounding converges to Euler's constant <strong>e &approx; 2.71828</strong>. Widely used in derivatives and DCF modeling.
+        </p>
+        <div class="formula-live" id="f-live-cont">Live: —</div>
+      </article>
+
+      <article class="formula-card">
+        <div class="formula-head">
+          <h3 class="formula-name">5. Effective Annual Rate (EAR)</h3>
+          <span class="badge badge-neutral">True Yield</span>
+        </div>
+        <div class="formula-math">
+          EAR = (1 + r / n)<sup>n</sup> &minus; 1<br />
+          Continuous: EAR = e<sup>r</sup> &minus; 1
+        </div>
+        <p class="formula-vars">
+          Converts any nominal rate compounded <strong>n</strong> times a year into its true 1-year annualized equivalent so you can compare FDs, bonds, and loans fairly.
+        </p>
+        <div class="formula-live" id="f-live-ear">Live: —</div>
+      </article>
+
+      <article class="formula-card">
+        <div class="formula-head">
+          <h3 class="formula-name">6. Rule of 72 &amp; Real Return (Fisher)</h3>
+          <span class="badge badge-primary">Inflation Adjusted</span>
+        </div>
+        <div class="formula-math">
+          Doubling / Halving Years &approx; 72 / r%<br />
+          r<sub>real</sub> = [(1 + r<sub>nominal</sub>) / (1 + i)] &minus; 1
+        </div>
+        <p class="formula-vars">
+          <strong>72 / r%</strong> quickly estimates when compounded money doubles (or when inflation halves purchasing power). <strong>Fisher equation</strong> strips inflation <strong>i</strong> from nominal return.
+        </p>
+        <div class="formula-live" id="f-live-fisher">Live: —</div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<div id="site-footer"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  function fmtCurrency(n, decimals) {
+    if (isNaN(n)) return '—';
+    const abs = Math.abs(n);
+    const sign = n < 0 ? '-' : '';
+    if (abs >= 1e7) return sign + '₹' + (abs / 1e7).toFixed(2) + ' Cr';
+    if (abs >= 1e5) return sign + '₹' + (abs / 1e5).toFixed(2) + ' L';
+    if (decimals === true || (abs < 1000 && decimals !== false)) {
+      return sign + '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return sign + '₹' + Math.round(abs).toLocaleString('en-IN');
+  }
+
+  function fmtAxis(n) {
+    if (n >= 1e7) return '₹' + (n / 1e7).toFixed(1) + 'Cr';
+    if (n >= 1e5) return '₹' + (n / 1e5).toFixed(1) + 'L';
+    if (n >= 1000) return '₹' + (n / 1000).toFixed(1) + 'K';
+    return '₹' + n.toFixed(0);
+  }
+
+  function getThemeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      text: cs.getPropertyValue('--color-text').trim() || (isLight ? '#1a1308' : '#e6e2d8'),
+      muted: cs.getPropertyValue('--color-text-muted').trim() || (isLight ? '#5a4e34' : '#7a8fa8'),
+      grid: cs.getPropertyValue('--color-divider').trim() || (isLight ? '#e8e0cc' : '#132038'),
+      surface2: cs.getPropertyValue('--color-surface-2').trim() || (isLight ? '#ffffff' : '#112040'),
+      border: cs.getPropertyValue('--color-border').trim() || (isLight ? '#d4c8b0' : '#1e3050'),
+      primary: cs.getPropertyValue('--color-primary').trim() || '#c9a84c',
+      success: cs.getPropertyValue('--color-success').trim() || '#22c55e',
+      blue: cs.getPropertyValue('--color-blue').trim() || '#60a5fa',
+      error: cs.getPropertyValue('--color-error').trim() || '#f87171',
+      warning: cs.getPropertyValue('--color-warning').trim() || '#fbbf24'
+    };
+  }
+
+  function bindPair(rangeEl, numEl, onChange) {
+    rangeEl.addEventListener('input', () => {
+      numEl.value = rangeEl.value;
+      onChange();
+    });
+    numEl.addEventListener('input', () => {
+      const v = parseFloat(numEl.value);
+      if (!isNaN(v)) {
+        const min = parseFloat(rangeEl.min);
+        const max = parseFloat(rangeEl.max);
+        rangeEl.value = Math.min(max, Math.max(min, v));
+      }
+      onChange();
+    });
+  }
+
+  let growthChartInst = null;
+  let discountChartInst = null;
+
+  /* ── Growth Calculator & Chart ── */
+  const gP = document.getElementById('g-p');
+  const gPNum = document.getElementById('g-p-num');
+  const gR = document.getElementById('g-r');
+  const gRNum = document.getElementById('g-r-num');
+  const gT = document.getElementById('g-t');
+  const gTNum = document.getElementById('g-t-num');
+  const gFreq = document.getElementById('g-freq');
+
+  function calcCompound(p, rDec, nVal, t) {
+    if (nVal === 'cont') return p * Math.exp(rDec * t);
+    const n = parseInt(nVal, 10);
+    return p * Math.pow(1 + rDec / n, n * t);
+  }
+
+  function updateGrowth() {
+    const p = Math.max(1, parseFloat(gPNum.value) || 0);
+    const rPct = Math.max(0.1, parseFloat(gRNum.value) || 0);
+    const rDec = rPct / 100;
+    const t = Math.min(60, Math.max(1, Math.round(parseFloat(gTNum.value) || 1)));
+    const freq = gFreq.value;
+
+    // Update preset active state
+    document.querySelectorAll('#g-p-presets .preset-chip').forEach(btn => {
+      btn.classList.toggle('active', parseFloat(btn.dataset.p) === p);
+    });
+
+    const labels = [];
+    const siSeries = [];
+    const ciSeries = [];
+    const pSeries = [];
+    const rows = [];
+
+    for (let yr = 0; yr <= t; yr++) {
+      const si = p * (1 + rDec * yr);
+      const ci = calcCompound(p, rDec, freq, yr);
+      labels.push('Yr ' + yr);
+      siSeries.push(Number(si.toFixed(2)));
+      ciSeries.push(Number(ci.toFixed(2)));
+      pSeries.push(p);
+      rows.push({ yr, si, ci, extra: ci - si });
+    }
+
+    const finalSI = siSeries[t];
+    const finalCI = ciSeries[t];
+    const siInt = finalSI - p;
+    const ciInt = finalCI - p;
+    const bonus = finalCI - finalSI;
+    const bonusPct = siInt > 0 ? (bonus / siInt) * 100 : 0;
+
+    const ear = freq === 'cont'
+      ? (Math.exp(rDec) - 1) * 100
+      : (Math.pow(1 + rDec / parseInt(freq, 10), parseInt(freq, 10)) - 1) * 100;
+    const doubleYrs = ear > 0 ? (Math.log(2) / Math.log(1 + ear / 100)) : 0;
+
+    document.getElementById('kpi-si-total').textContent = fmtCurrency(finalSI, p < 1000);
+    document.getElementById('kpi-si-int').textContent = 'Interest: ' + fmtCurrency(siInt, p < 1000);
+    document.getElementById('kpi-ci-total').textContent = fmtCurrency(finalCI, p < 1000);
+    document.getElementById('kpi-ci-int').textContent = 'Interest: ' + fmtCurrency(ciInt, p < 1000);
+    document.getElementById('kpi-bonus').textContent = '+' + fmtCurrency(bonus, p < 1000);
+    document.getElementById('kpi-bonus-pct').textContent = '+' + bonusPct.toFixed(1) + '% more interest than SI';
+    document.getElementById('kpi-ear').textContent = ear.toFixed(2) + '%';
+    document.getElementById('kpi-double').textContent = 'Doubles in ' + doubleYrs.toFixed(1) + ' yrs (Rule 72: ' + (72 / rPct).toFixed(1) + 'y)';
+
+    document.getElementById('g-insight').innerHTML =
+      'At <strong>' + rPct.toFixed(2).replace(/\.00$/, '') + '% p.a.</strong> over <strong>' + t + ' yr' + (t > 1 ? 's' : '') +
+      '</strong>, Compound Interest turns ' + fmtCurrency(p, p < 1000) + ' into <strong>' + fmtCurrency(finalCI, p < 1000) +
+      '</strong> — generating <strong>' + fmtCurrency(bonus, p < 1000) + '</strong> more than Simple Interest.';
+
+    // Schedule table
+    document.getElementById('growth-tbody').innerHTML = rows.map(row => `
+      <tr>
+        <td>Year ${row.yr}</td>
+        <td>${fmtCurrency(p, p < 1000)}</td>
+        <td style="color:var(--color-blue);">${fmtCurrency(row.si, p < 1000)}</td>
+        <td class="text-success" style="font-weight:700;">${fmtCurrency(row.ci, p < 1000)}</td>
+        <td class="text-primary">+${fmtCurrency(row.extra, p < 1000)}</td>
+      </tr>
+    `).join('');
+
+    // Render Chart
+    if (typeof Chart !== 'undefined') {
+      const cc = getThemeColors();
+      if (growthChartInst) growthChartInst.destroy();
+      growthChartInst = new Chart(document.getElementById('growthChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Compound Interest Total',
+              data: ciSeries,
+              borderColor: cc.success,
+              backgroundColor: cc.success + '22',
+              borderWidth: 2.5,
+              pointRadius: t <= 15 ? 3 : 0,
+              pointHoverRadius: 5,
+              fill: true,
+              tension: 0.28
+            },
+            {
+              label: 'Simple Interest Total',
+              data: siSeries,
+              borderColor: cc.blue,
+              backgroundColor: 'transparent',
+              borderWidth: 2.2,
+              pointRadius: t <= 15 ? 2.5 : 0,
+              pointHoverRadius: 5,
+              tension: 0
+            },
+            {
+              label: 'Initial Principal',
+              data: pSeries,
+              borderColor: cc.muted,
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: cc.text, font: { family: 'Inter', size: 12 }, boxWidth: 14, padding: 16 }
+            },
+            tooltip: {
+              backgroundColor: cc.surface2,
+              titleColor: cc.text,
+              bodyColor: cc.text,
+              borderColor: cc.border,
+              borderWidth: 1,
+              callbacks: {
+                label: ctx => ' ' + ctx.dataset.label + ': ' + fmtCurrency(ctx.raw, p < 1000),
+                afterBody: items => {
+                  if (items.length >= 2) {
+                    const ci = items[0].raw;
+                    const si = items[1].raw;
+                    return [' Compounding Extra: +' + fmtCurrency(ci - si, p < 1000)];
+                  }
+                  return [];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: cc.grid },
+              ticks: { color: cc.muted, font: { family: 'JetBrains Mono', size: 11 }, maxTicksLimit: 11 }
+            },
+            y: {
+              grid: { color: cc.grid },
+              ticks: {
+                color: cc.muted,
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: v => fmtAxis(v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    updateFormulas();
+  }
+
+  /* ── Discounted Present Value Calculator & Chart ── */
+  const dFV = document.getElementById('d-fv');
+  const dFVNum = document.getElementById('d-fv-num');
+  const dR = document.getElementById('d-r');
+  const dRNum = document.getElementById('d-r-num');
+  const dT = document.getElementById('d-t');
+  const dTNum = document.getElementById('d-t-num');
+  const dFreq = document.getElementById('d-freq');
+
+  function calcPV(fv, rDec, nVal, t) {
+    if (nVal === 'cont') return fv * Math.exp(-rDec * t);
+    const n = parseInt(nVal, 10);
+    return fv / Math.pow(1 + rDec / n, n * t);
+  }
+
+  function updateDiscount() {
+    const fv = Math.max(1, parseFloat(dFVNum.value) || 100);
+    const rPct = Math.max(0.1, parseFloat(dRNum.value) || 0);
+    const rDec = rPct / 100;
+    const t = Math.min(60, Math.max(1, Math.round(parseFloat(dTNum.value) || 1)));
+    const freq = dFreq.value;
+
+    document.querySelectorAll('#d-fv-presets .preset-chip').forEach(btn => {
+      btn.classList.toggle('active', parseFloat(btn.dataset.fv) === fv);
+    });
+
+    const labels = [];
+    const pvSeries = [];
+    const nominalSeries = [];
+    const rows = [];
+
+    for (let yr = 0; yr <= t; yr++) {
+      const pv = calcPV(fv, rDec, freq, yr);
+      labels.push('Yr ' + yr);
+      pvSeries.push(Number(pv.toFixed(2)));
+      nominalSeries.push(fv);
+      rows.push({
+        yr,
+        pv,
+        df: pv / fv,
+        lost: fv - pv,
+        lostPct: ((fv - pv) / fv) * 100
+      });
+    }
+
+    const finalPV = pvSeries[t];
+    const eroded = fv - finalPV;
+    const erodedPct = (eroded / fv) * 100;
+    const df = finalPV / fv;
+    const halfYrs = freq === 'cont'
+      ? Math.log(2) / rDec
+      : Math.log(2) / (parseInt(freq, 10) * Math.log(1 + rDec / parseInt(freq, 10)));
+
+    document.getElementById('kpi-pv').textContent = fmtCurrency(finalPV, fv <= 10000);
+    document.getElementById('kpi-pv-of').textContent = 'Of ' + fmtCurrency(fv, fv <= 10000) + ' in Year ' + t;
+    document.getElementById('kpi-eroded').textContent = '-' + fmtCurrency(eroded, fv <= 10000);
+    document.getElementById('kpi-eroded-pct').textContent = erodedPct.toFixed(1) + '% purchasing power lost';
+    document.getElementById('kpi-df').textContent = df.toFixed(4) + '×';
+    document.getElementById('kpi-half').textContent = halfYrs.toFixed(1) + ' yrs';
+
+    document.getElementById('d-insight').innerHTML =
+      '<strong>' + fmtCurrency(fv, fv <= 10000) + '</strong> received <strong>' + t + ' yr' + (t > 1 ? 's' : '') +
+      '</strong> from now at a <strong>' + rPct.toFixed(2).replace(/\.00$/, '') + '%</strong> discount/inflation rate is worth <strong>' +
+      fmtCurrency(finalPV, fv <= 10000) + '</strong> today (' + erodedPct.toFixed(1) + '% lower real value).';
+
+    document.getElementById('discount-tbody').innerHTML = rows.map(row => `
+      <tr>
+        <td>Year ${row.yr}</td>
+        <td>${fmtCurrency(fv, fv <= 10000)}</td>
+        <td class="text-primary" style="font-weight:700;">${fmtCurrency(row.pv, fv <= 10000)}</td>
+        <td>${row.df.toFixed(4)}×</td>
+        <td class="text-error">-${row.lostPct.toFixed(1)}% (${fmtCurrency(row.lost, fv <= 10000)})</td>
+      </tr>
+    `).join('');
+
+    if (typeof Chart !== 'undefined') {
+      const cc = getThemeColors();
+      if (discountChartInst) discountChartInst.destroy();
+      discountChartInst = new Chart(document.getElementById('discountChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Worth Today (Present Value)',
+              data: pvSeries,
+              borderColor: cc.primary,
+              backgroundColor: cc.primary + '26',
+              borderWidth: 2.5,
+              pointRadius: t <= 15 ? 3 : 0,
+              pointHoverRadius: 5,
+              fill: true,
+              tension: 0.28
+            },
+            {
+              label: 'Nominal Future Amount (' + fmtCurrency(fv, fv <= 10000) + ')',
+              data: nominalSeries,
+              borderColor: cc.muted,
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: cc.text, font: { family: 'Inter', size: 12 }, boxWidth: 14, padding: 16 }
+            },
+            tooltip: {
+              backgroundColor: cc.surface2,
+              titleColor: cc.text,
+              bodyColor: cc.text,
+              borderColor: cc.border,
+              borderWidth: 1,
+              callbacks: {
+                label: ctx => ' ' + ctx.dataset.label + ': ' + fmtCurrency(ctx.raw, fv <= 10000),
+                afterBody: items => {
+                  const pvVal = items[0] ? items[0].raw : fv;
+                  const loss = ((fv - pvVal) / fv) * 100;
+                  return [' Value Eroded: -' + loss.toFixed(1) + '%'];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: cc.grid },
+              ticks: { color: cc.muted, font: { family: 'JetBrains Mono', size: 11 }, maxTicksLimit: 11 }
+            },
+            y: {
+              min: 0,
+              suggestedMax: fv * 1.05,
+              grid: { color: cc.grid },
+              ticks: {
+                color: cc.muted,
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: v => fmtAxis(v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    updateFormulas();
+  }
+
+  /* ── Update Live Plug-in Examples in Bottom Formulas ── */
+  function updateFormulas() {
+    const p = Math.max(1, parseFloat(gPNum.value) || 0);
+    const rPct = Math.max(0.1, parseFloat(gRNum.value) || 0);
+    const rDec = rPct / 100;
+    const t = Math.min(60, Math.max(1, Math.round(parseFloat(gTNum.value) || 1)));
+    const freq = gFreq.value;
+    const nDisp = freq === 'cont' ? '∞' : freq;
+
+    const siTot = p * (1 + rDec * t);
+    const ciTot = calcCompound(p, rDec, freq, t);
+    const contA = p * Math.exp(rDec * t);
+
+    const fv = Math.max(1, parseFloat(dFVNum.value) || 100);
+    const drPct = Math.max(0.1, parseFloat(dRNum.value) || 0);
+    const drDec = drPct / 100;
+    const dt = Math.min(60, Math.max(1, Math.round(parseFloat(dTNum.value) || 1)));
+    const dFreqVal = dFreq.value;
+    const pvVal = calcPV(fv, drDec, dFreqVal, dt);
+    const contPV = fv * Math.exp(-drDec * dt);
+
+    const ear = freq === 'cont'
+      ? (Math.exp(rDec) - 1) * 100
+      : (Math.pow(1 + rDec / parseInt(freq, 10), parseInt(freq, 10)) - 1) * 100;
+    const realRet = (((1 + rDec) / (1 + drDec)) - 1) * 100;
+
+    document.getElementById('f-live-si').innerHTML =
+      'Live: ' + fmtCurrency(p, p < 1000) + ' &times; (1 + ' + rDec.toFixed(3) + ' &times; ' + t + ') = <span>' + fmtCurrency(siTot, p < 1000) + '</span>';
+
+    document.getElementById('f-live-ci').innerHTML =
+      'Live (n=' + nDisp + '): ' + fmtCurrency(p, p < 1000) + ' &rarr; <span>' + fmtCurrency(ciTot, p < 1000) + '</span> (+' + fmtCurrency(ciTot - p, p < 1000) + ' interest)';
+
+    document.getElementById('f-live-pv').innerHTML =
+      'Live: ' + fmtCurrency(fv, fv <= 10000) + ' in Yr ' + dt + ' @ ' + drPct.toFixed(1) + '% &rarr; <span>' + fmtCurrency(pvVal, fv <= 10000) + '</span> today';
+
+    document.getElementById('f-live-cont').innerHTML =
+      'Live: Growth = <span>' + fmtCurrency(contA, p < 1000) + '</span> &bull; Discount = <span>' + fmtCurrency(contPV, fv <= 10000) + '</span>';
+
+    document.getElementById('f-live-ear').innerHTML =
+      'Live: ' + rPct.toFixed(2) + '% nominal (n=' + nDisp + ') &rarr; <span>' + ear.toFixed(2) + '% EAR</span>';
+
+    document.getElementById('f-live-fisher').innerHTML =
+      'Live: Rule 72 &approx; <span>' + (72 / rPct).toFixed(1) + ' yrs</span> &bull; Real Return (vs ' + drPct.toFixed(1) + '% infl.) = <span>' + realRet.toFixed(2) + '%</span>';
+  }
+
+  bindPair(gP, gPNum, updateGrowth);
+  bindPair(gR, gRNum, updateGrowth);
+  bindPair(gT, gTNum, updateGrowth);
+  gFreq.addEventListener('change', updateGrowth);
+
+  document.querySelectorAll('#g-p-presets .preset-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = parseFloat(btn.dataset.p);
+      gPNum.value = val;
+      gP.value = Math.min(parseFloat(gP.max), Math.max(parseFloat(gP.min), val));
+      updateGrowth();
+    });
+  });
+
+  bindPair(dFV, dFVNum, updateDiscount);
+  bindPair(dR, dRNum, updateDiscount);
+  bindPair(dT, dTNum, updateDiscount);
+  dFreq.addEventListener('change', updateDiscount);
+
+  document.querySelectorAll('#d-fv-presets .preset-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = parseFloat(btn.dataset.fv);
+      dFVNum.value = val;
+      dFV.value = Math.min(parseFloat(dFV.max), Math.max(parseFloat(dFV.min), val));
+      updateDiscount();
+    });
+  });
+
+  document.getElementById('sync-from-growth').addEventListener('click', () => {
+    dRNum.value = gRNum.value;
+    dR.value = Math.min(parseFloat(dR.max), Math.max(parseFloat(dR.min), parseFloat(gRNum.value)));
+    dTNum.value = gTNum.value;
+    dT.value = Math.min(parseFloat(dT.max), Math.max(parseFloat(dT.min), parseFloat(gTNum.value)));
+    updateDiscount();
+  });
+
+  window.addEventListener('theme-toggled', () => {
+    updateGrowth();
+    updateDiscount();
+  });
+
+  updateGrowth();
+  updateDiscount();
+})();
+</script>
+<script src="../shared-nav.js"></script>
+</body>
+</html>
